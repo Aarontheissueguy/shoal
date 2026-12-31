@@ -1093,15 +1093,8 @@ function Settings({ onClose }) {
                 />{' '}
                 {!__FAKE_COMMIT_HASH__ && (
                   <span class="ib insignificant">
-                    (
-                    <a
-                      href={`https://github.com/cheeaun/phanpy/commit/${__COMMIT_HASH__}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      <RelativeTime datetime={new Date(__BUILD_TIME__)} />
-                    </a>
-                    )
+                    {/* Shoal: no link, the commit isn't one of Phanpy's */}(
+                    <RelativeTime datetime={new Date(__BUILD_TIME__)} />)
                   </span>
                 )}
               </Trans>

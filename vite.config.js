@@ -242,7 +242,7 @@ export default defineConfig(({ command }) => {
           scope: './',
           name: CLIENT_NAME,
           short_name: CLIENT_NAME,
-          description: 'Minimalistic opinionated Mastodon web client',
+          description: 'Mastodon client with an adjustable For You feed',
           // https://github.com/cheeaun/phanpy/issues/231
           theme_color: undefined,
           background_color: '#b7cdf9', // background for splash
