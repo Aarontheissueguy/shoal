@@ -15,12 +15,15 @@ import { HashRouter } from 'react-router-dom';
 
 import { App } from './app';
 import { IconSpriteProvider } from './components/icon-sprite-manager';
+import { handleLoopsCallback } from './shoal/watch/loops-auth';
 import { initActivateLang } from './utils/lang';
 import { initPWAViewport } from './utils/pwa-viewport';
 import states from './utils/states';
 
 initActivateLang();
 initPWAViewport();
+// Shoal: a Loops sign-in coming back, before the app reads ?code= as a Mastodon login
+handleLoopsCallback();
 
 if (import.meta.env.DEV) {
   import('preact/debug');

@@ -14,7 +14,10 @@ import LangSelector from '../components/lang-selector';
 import Link from '../components/link';
 import RelativeTime from '../components/relative-time';
 import languages from '../data/translang-languages';
+import GroupsListSetting from '../shoal/groups/groups-list-setting';
+import LemmySetting from '../shoal/groups/lemmy-setting';
 import { isLite, setLite } from '../shoal/utils/lite-mode';
+import LoopsSetting from '../shoal/watch/loops-setting';
 import { api, getPreferences, setPreferences } from '../utils/api';
 import getTranslateTargetLanguage from '../utils/get-translate-target-language';
 import localeCode2Text from '../utils/localeCode2Text';
@@ -486,6 +489,33 @@ function Settings({ onClose }) {
             </p>
           </>
         )}
+        {/* Shoal: where groups and Watch videos come from (also for guests). */}
+        <h3>
+          <Trans>Groups and Watch</Trans>
+        </h3>
+        <section>
+          <ul class="checkbox-list">
+            {authenticated && (
+              <li class="block">
+                <GroupsListSetting onClose={onClose} />
+              </li>
+            )}
+            <li class="block">
+              <LemmySetting />
+            </li>
+            <li class="block">
+              <LoopsSetting />
+            </li>
+          </ul>
+        </section>
+        <p class="section-postnote">
+          <small>
+            <Trans>
+              Feeds, topics and which video sources Watch uses are in For You
+              settings (the sliders button in For You and Watch).
+            </Trans>
+          </small>
+        </p>
         {authenticated && (
           <>
             <h3>
