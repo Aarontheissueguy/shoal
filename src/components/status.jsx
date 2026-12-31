@@ -1,4 +1,5 @@
 import './status.css';
+import '../shoal/status.css';
 
 import { msg, plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -21,6 +22,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import { useLongPress } from 'use-long-press';
 import { useSnapshot } from 'valtio';
 
+import MediaCarousel from '../shoal/components/media-carousel';
 import { api, getPreferences } from '../utils/api';
 import { getLangDetector } from '../utils/browser-translator';
 import { useEditHistory } from '../utils/edit-history-context';
@@ -1962,10 +1964,24 @@ function Status({
     },
   );
 
+  // Shoal: several items swipe sideways, instead of a grid of at most 4
+  const isCarousel = mediaAttachments.length > 1 && !quoted;
+  const MediaContainer = isCarousel ? MediaCarousel : 'div';
   const displayedMediaAttachments = mediaAttachments.slice(
     0,
-    isSizeLarge ? undefined : 4,
+    isSizeLarge || isCarousel ? undefined : 4,
   );
+  // Shoal: the full action row also shows in timelines (setting: inlineActions)
+  const showInlineActions =
+    !isSizeLarge &&
+    snapStates.settings.inlineActions &&
+    sameInstance &&
+    authenticated &&
+    !previewMode &&
+    !readOnly &&
+    !quoted &&
+    !withinContext &&
+    size !== 's';
   const showMultipleMediaCaptions =
     mediaAttachments.length > 1 &&
     displayedMediaAttachments.some(
@@ -2277,7 +2293,8 @@ function Status({
               </button>
             </div>
           )}
-        {size !== 'l' && (
+        {/* Shoal: the timeline action row already shows liked/boosted/saved */}
+        {size !== 'l' && (!showInlineActions || _pinned) && (
           <div class="status-badge">
             {reblogged && (
               <Icon class="reblog" icon="rocket" size="s" alt={t`Boosted`} />
@@ -2778,7 +2795,7 @@ function Status({
                       enabled={showMultipleMediaCaptions}
                       captionChildren={captionChildren}
                     >
-                      <div
+                      <MediaContainer
                         ref={mediaContainerRef}
                         class={`media-container media-eq${
                           mediaAttachments.length
@@ -2814,7 +2831,7 @@ function Status({
                             checkAspectRatio={mediaAttachments.length === 1}
                           />
                         ))}
-                      </div>
+                      </MediaContainer>
                     </MultipleMediaFigure>
                   ))}
                 <QuoteStatuses
@@ -3009,7 +3026,25 @@ function Status({
                   })}
                 </div>
               )}
-              <div class={`actions ${_deleted ? 'disabled' : ''}`}>
+            </>
+          )}
+          {(isSizeLarge || showInlineActions) && (
+            <>
+              <div
+                class={`actions ${_deleted ? 'disabled' : ''} ${
+                  isSizeLarge ? '' : 'inline-actions'
+                }`}
+                onClick={
+                  isSizeLarge
+                    ? undefined
+                    : (e) => {
+                        // Shoal: in timelines this row sits inside the post's link;
+                        // its buttons and menus must never open the post.
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }
+                }
+              >
                 <div class="action has-count">
                   {tooManyMentions ? (
                     <Menu2

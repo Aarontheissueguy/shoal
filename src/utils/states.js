@@ -98,6 +98,7 @@ const states = proxy({
     paginatedTimeline: false,
     autoHideBars: true,
     postUsernameOnly: false,
+    inlineActions: true, // Shoal: show reply/boost/like/bookmark on posts in timelines
   },
 });
 
@@ -151,6 +152,9 @@ export function initStates() {
     store.account.get('settings-autoHideBars') ?? true;
   states.settings.postUsernameOnly =
     store.account.get('settings-postUsernameOnly') ?? false;
+  // Shoal
+  states.settings.inlineActions =
+    store.account.get('settings-inlineActions') ?? true;
 }
 
 subscribeKey(states, 'notificationsLast', (v) => {
@@ -223,6 +227,10 @@ subscribe(states, (changes) => {
     }
     if (path.join('.') === 'settings.autoHideBars') {
       store.account.set('settings-autoHideBars', !!value);
+    }
+    // Shoal
+    if (path.join('.') === 'settings.inlineActions') {
+      store.account.set('settings-inlineActions', !!value);
     }
     if (path.join('.') === 'settings.postUsernameOnly') {
       store.account.set('settings-postUsernameOnly', !!value);

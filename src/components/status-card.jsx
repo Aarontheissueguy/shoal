@@ -1,9 +1,11 @@
 import '@justinribeiro/lite-youtube';
 
+import { linkMedia } from '@shoal/engine';
 import { decodeBlurHash, getBlurHashAverageColor } from 'fast-blurhash';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { useSnapshot } from 'valtio';
 
+import LinkMedia from '../shoal/components/link-media';
 import getDomain from '../utils/get-domain';
 import isMastodonLinkMaybe from '../utils/isMastodonLinkMaybe';
 import states from '../utils/states';
@@ -28,7 +30,13 @@ function isCardPost(domain) {
   ].includes(domain);
 }
 
-function StatusCard({ card, selfReferential, selfAuthor, instance }) {
+function StatusCard({
+  card,
+  selfReferential,
+  selfAuthor,
+  instance,
+  hideMedia, // Shoal: NSFW, until you ask for it
+}) {
   const snapStates = useSnapshot(states);
   const {
     blurhash,
@@ -136,6 +144,19 @@ function StatusCard({ card, selfReferential, selfAuthor, instance }) {
   //   );
   // }
 
+  // Shoal
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const playable = useMemo(
+    () =>
+      hideMedia || mediaFailed || selfReferential
+        ? null
+        : linkMedia(
+            url,
+            embedUrl || html?.match(/<iframe[^>]*\ssrc="([^"]+)"/i)?.[1],
+          ),
+    [url, embedUrl, html, hideMedia, mediaFailed, selfReferential],
+  );
+
   const hasIframeHTML = /<iframe/i.test(html || '');
   const handleClick = useCallback(
     (e) => {
@@ -166,6 +187,20 @@ function StatusCard({ card, selfReferential, selfAuthor, instance }) {
     // Hide card after unfurling a regular status;
     // keep it for account collections pages so it's clickable
     return null;
+
+  // Shoal: a link to a picture or video shows the picture or video
+  if (playable) {
+    return (
+      <LinkMedia
+        key={url}
+        media={playable}
+        url={url}
+        title={title}
+        thumbnail={image}
+        onFail={() => setMediaFailed(true)}
+      />
+    );
+  }
 
   // YouTube videos without an image keep their dedicated player instead of a link card
   const isYoutubeVideo =

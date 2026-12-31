@@ -34,6 +34,7 @@ import NameText from '../components/name-text';
 import RelativeTime from '../components/relative-time';
 import Status from '../components/status';
 import Tooltip from '../components/tooltip';
+import { collapseOnHeaderTap } from '../shoal/utils/collapse-replies';
 import keepPages from '../shoal/utils/kept-pages';
 import {
   closePost,
@@ -1814,6 +1815,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
             class={`timeline flat contextual grow ${
               uiState === 'loading' ? 'loading' : ''
             }`}
+            onClickCapture={collapseOnHeaderTap} // Shoal
           >
             {statusesList}
             {showMore > 0 && (

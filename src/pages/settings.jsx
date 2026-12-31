@@ -533,6 +533,21 @@ function Settings({ onClose }) {
                     </span>
                   </label>
                 </li>
+                {/* Shoal */}
+                <li class="block">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={snapStates.settings.inlineActions}
+                      onChange={(e) => {
+                        states.settings.inlineActions = e.target.checked;
+                      }}
+                    />
+                    <span>
+                      <Trans>Show post actions in timelines</Trans>
+                    </span>
+                  </label>
+                </li>
                 <li class="block">
                   <label>
                     <input

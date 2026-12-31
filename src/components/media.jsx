@@ -210,6 +210,7 @@ function Media({
             (width / height) * Math.max(maxHeight, maxAspectHeight)
           }px`,
           aspectRatio: `${width} / ${height}`,
+          '--ratio': width / height, // Shoal: see shoal/status.css
           ...averageColorStyle,
         }
       : {
@@ -502,6 +503,11 @@ function Media({
                     $media.style.setProperty('--width', `${naturalWidth}px`);
                     $media.style.setProperty('--height', `${naturalHeight}px`);
                     $media.style.aspectRatio = `${naturalWidth}/${naturalHeight}`;
+                    // Shoal: for showing pictures whole
+                    $media.style.setProperty(
+                      '--ratio',
+                      naturalWidth / naturalHeight,
+                    );
                   }
 
                   // Check natural aspect ratio vs display aspect ratio
@@ -773,6 +779,11 @@ function Media({
                           `${naturalHeight}px`,
                         );
                         $media.style.aspectRatio = `${naturalWidth}/${naturalHeight}`;
+                        // Shoal: for showing pictures whole
+                        $media.style.setProperty(
+                          '--ratio',
+                          naturalWidth / naturalHeight,
+                        );
                       }
                     }
                   }}
