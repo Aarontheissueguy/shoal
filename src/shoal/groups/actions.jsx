@@ -32,8 +32,9 @@ import { errorText } from '../utils/utils';
  * your like and the likes your server knows of. Lemmy's votes are shown by <Upvotes>.
  * `ask`: look the post up on your server (once it's been open for a moment), so the heart is
  * right even if Shoal hasn't seen your like. Not for lists: that would be a request per post.
+ * `group`: the group it is in; replies mention it.
  */
-export function useActions(apId, { ask = false } = {}) {
+export function useActions(apId, { ask = false, group } = {}) {
   const { t } = useLingui();
   const { authenticated } = api();
   const read = () => {
@@ -79,7 +80,7 @@ export function useActions(apId, { ask = false } = {}) {
     like: run('like', () => setLiked(apId, { on: !state.liked })),
     boost: run('boost', () => setBoosted(apId, { on: !state.boosted })),
     save: run('save', () => setBookmarked(apId, { on: !state.bookmarked })),
-    reply: run('reply', () => replyTo(apId)),
+    reply: run('reply', () => replyTo(apId, group)),
   };
 }
 

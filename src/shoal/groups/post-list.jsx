@@ -138,7 +138,7 @@ function PostTitle({ post }) {
 /** A post in a list. It looks like the posts in every other timeline. */
 export function PostItem({ post, layout, showGroup = true }) {
   const { t } = useLingui();
-  const a = useActions(post.apId);
+  const a = useActions(post.apId, { group: post.community.handle });
   const { inlineActions, hidePostMetrics } = useSnapshot(states).settings;
   const author = asAccount(post.author);
   const openAuthor = (e) => {

@@ -8,6 +8,8 @@ import { api } from '../../utils/api';
 import showCompose from '../../utils/show-compose';
 import states, { saveStatus, statusKey } from '../../utils/states';
 
+import { rememberGroup, withGroup } from './group-replies';
+
 const MAX_REMEMBERED = 400;
 const statuses = new Map(); // `${instance}|${uri}` -> status on your server
 const accounts = new Map(); // `${instance}|${acct}` -> promise of the account
@@ -110,8 +112,11 @@ export async function setBookmarked(uri, { on } = {}) {
   return bookmarked;
 }
 
-export async function replyTo(uri) {
-  showCompose({ replyToStatus: await resolveOnHome(uri) });
+/** `group`: the group (name@server) the post or comment is in, if any. */
+export async function replyTo(uri, group) {
+  const status = await resolveOnHome(uri);
+  rememberGroup(status.uri, group);
+  showCompose({ replyToStatus: withGroup(status, api().instance) });
 }
 
 /** Open a post from elsewhere as a thread on your server. */
