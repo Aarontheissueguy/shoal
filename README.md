@@ -11,6 +11,8 @@ everything you see is Phanpy, and it does the hard work. Shoal adds:
 
 There is no Shoal server and no tracking.
 
+**Try it:** <https://aarontheissueguy.github.io/shoal/>
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22.19 or newer, with npm older than 11.5.
@@ -24,6 +26,7 @@ npm run preview  # look at the finished site
 
 `dist/` is a static site: any web server can host it. Phanpy's
 [self-hosting notes](https://github.com/cheeaun/phanpy#self-hosting) and settings apply here too.
+Every push to `main` publishes the site on GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Where Shoal's parts are
 

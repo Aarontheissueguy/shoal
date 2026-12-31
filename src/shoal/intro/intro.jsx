@@ -12,8 +12,7 @@ import { api } from '../../utils/api';
 import { listWord } from '../groups/groups-list';
 import MoveGroups from '../groups/move-groups';
 
-// Placeholder until Shoal's code has a public home.
-const SHOAL_REPO_URL = 'https://example.org/shoal';
+const SHOAL_REPO_URL = 'https://github.com/Aarontheissueguy/shoal';
 const PHANPY_URL = 'https://github.com/cheeaun/phanpy';
 
 const Out = ({ href, children, ...props }) => (
