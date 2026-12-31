@@ -78,7 +78,9 @@ export default function useScrollFn(
         nearReachEnd,
       });
     },
-    500,
+    // Shoal: was 500. The bars came back half a second late, and a short scroll back up right
+    // after scrolling down went unnoticed.
+    100,
     {
       leading: false,
     },
