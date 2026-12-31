@@ -197,6 +197,12 @@ function NavMenu(props) {
           {authenticated ? (
             <>
               {/* Shoal */}
+              <MenuLink to="/foryou">
+                <Icon icon="foryou" size="l" />{' '}
+                <span>
+                  <Trans>For You</Trans>
+                </span>
+              </MenuLink>
               <MenuLink to="/groups">
                 <Icon icon="group" size="l" />{' '}
                 <span>

@@ -1,0 +1,153 @@
+/* Shoal: what For You adds to a post, and the “all caught up” marker. */
+.foryou-item {
+  position: relative;
+}
+.foryou-reasons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 0;
+  font-size: 12px;
+  color: var(--text-insignificant-color);
+  position: relative;
+  z-index: 1;
+}
+.foryou-reason-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+}
+.foryou-reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.foryou-reason .icon {
+  color: var(--shoal-accent);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.foryou-reason span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.foryou-upvotes {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-insignificant-color);
+}
+.foryou-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--text-color);
+  background: var(--shoal-grad-soft);
+  border: 1px solid color-mix(in srgb, var(--shoal-accent) 25%, transparent);
+}
+.foryou-item.discovery {
+  /* subtle hint that this post comes from outside your network; painted on the whole
+     item (reason bar included) so it fades in smoothly instead of starting mid-way */
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #3b82f6 6%, transparent),
+    color-mix(in srgb, #3b82f6 2%, transparent) 60px,
+    transparent 160px
+  );
+}
+@keyframes shoal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.foryou-caughtup {
+  text-align: center;
+  padding: 32px 24px;
+  margin: 8px 16px;
+  border-radius: 20px;
+  background: var(--shoal-grad-soft);
+}
+.foryou-caughtup-icon {
+  display: inline-flex;
+  padding: 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--shoal-grad);
+  box-shadow: 0 6px 24px
+    color-mix(in srgb, var(--shoal-accent) 40%, transparent);
+}
+.foryou-caughtup h3 {
+  margin: 12px 0 4px;
+}
+.foryou-caughtup p {
+  margin: 0 auto 16px;
+  max-width: 28em;
+  color: var(--text-insignificant-color);
+  font-size: 14px;
+}
+.foryou-caughtup-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+/* The reason bar floats over the top of the post, so the post itself (with Phanpy's
+   reply / followed-tag tints and the hover shade) starts at the very top of the item. */
+.foryou-item.with-reasons > .foryou-reasons {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.foryou-item.with-reasons
+  > .foryou-reasons
+  :is(a, button, .foryou-reason-list) {
+  pointer-events: auto;
+}
+.foryou-item.with-reasons > .status-link > :first-child {
+  padding-top: 38px;
+}
+/* Group pill on For You posts (where the Discover badge sits) */
+.group-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 60%;
+  padding: 1px 9px 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-color);
+  text-decoration: none;
+  /* same look as the Discover badge */
+  background: var(--shoal-grad-soft);
+  border: 1px solid color-mix(in srgb, var(--shoal-accent) 25%, transparent);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.group-link .icon {
+  color: var(--shoal-accent);
+  flex-shrink: 0;
+}
+.group-link-host {
+  font-weight: 400;
+  color: var(--text-insignificant-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-link:hover {
+  border-color: color-mix(in srgb, var(--shoal-accent) 60%, transparent);
+}

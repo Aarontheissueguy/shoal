@@ -35,6 +35,7 @@ export const SHORTCUTS_LIMIT = 9;
 
 const TYPES = [
   'following',
+  'foryou', // Shoal
   'communities', // Shoal
   'mentions',
   'notifications',
@@ -53,6 +54,7 @@ const TYPES = [
 const TYPE_TEXT = {
   following: msg`Home / Following`,
   // Shoal
+  foryou: msg`For You`,
   communities: msg`Groups`,
   notifications: msg`Notifications`,
   public: msg`Public (Local / Federated)`,
@@ -155,6 +157,12 @@ export const SHORTCUTS_META = {
     icon: 'home',
   },
   // Shoal (groups were called communities when shortcuts were first saved)
+  foryou: {
+    id: 'foryou',
+    title: msg`For You`,
+    path: '/foryou',
+    icon: 'foryou',
+  },
   communities: {
     id: 'communities',
     title: msg`Groups`,

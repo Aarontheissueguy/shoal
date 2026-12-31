@@ -23,6 +23,7 @@ import { useLongPress } from 'use-long-press';
 import { useSnapshot } from 'valtio';
 
 import MediaCarousel from '../shoal/components/media-carousel';
+import { QuickFollow } from '../shoal/components/quick-follow';
 import { api, getPreferences } from '../utils/api';
 import { getLangDetector } from '../utils/browser-translator';
 import { useEditHistory } from '../utils/edit-history-context';
@@ -918,12 +919,22 @@ function Status({
         favourited: !favourited,
         favouritesCount: favouritesCount + (favourited ? -1 : 1),
       };
+      // Shoal: your server may only know part of the likes and replies of a post from
+      // elsewhere (For You): don't let its answer shrink the numbers shown.
+      const keepCounts = (s) => ({
+        ...s,
+        favouritesCount: Math.max(
+          s.favouritesCount || 0,
+          favouritesCount + (favourited ? -1 : 1),
+        ),
+        repliesCount: Math.max(s.repliesCount || 0, status.repliesCount || 0),
+      });
       if (favourited) {
         const newStatus = await masto.v1.statuses.$select(id).unfavourite();
-        saveStatus(newStatus, instance);
+        saveStatus(keepCounts(newStatus), instance);
       } else {
         const newStatus = await masto.v1.statuses.$select(id).favourite();
-        saveStatus(newStatus, instance);
+        saveStatus(keepCounts(newStatus), instance);
       }
       return true;
     } catch (e) {
@@ -2360,6 +2371,13 @@ function Status({
                     }
                   />
                 </span>
+                {/* Shoal: quick follow for authors you don't follow yet */}
+                {authenticated &&
+                  sameInstance &&
+                  !previewMode &&
+                  !readOnly &&
+                  !quoted &&
+                  size !== 's' && <QuickFollow account={status.account} />}
                 {visibility === 'private' && (
                   <span class="meta-name-extras">
                     <Icon icon="chevron-right" />{' '}

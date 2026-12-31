@@ -1,0 +1,34 @@
+/* Shoal: the small Follow button next to author names. */
+/* Quick follow next to author names */
+.quick-follow {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  box-sizing: border-box;
+  height: 22px;
+  min-width: 0;
+  margin-inline-start: 8px;
+  padding: 0 9px 0 7px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--link-color);
+  border: 1px solid color-mix(in srgb, var(--link-color) 45%, transparent);
+  box-shadow: none;
+}
+.quick-follow-plus {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.quick-follow:hover {
+  background: color-mix(in srgb, var(--link-color) 10%, transparent);
+}
+.quick-follow.requested {
+  color: var(--text-insignificant-color);
+}

@@ -14,6 +14,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { useSnapshot } from 'valtio';
 
 import BackOrHome from '../shoal/components/back-or-home';
+import { CaughtUpItem, ForYouItem } from '../shoal/foryou/item';
 import FilterContext from '../utils/filter-context';
 import { filteredItems, isFiltered } from '../utils/filters';
 import isRTL from '../utils/is-rtl';
@@ -244,6 +245,7 @@ function Timeline({
   showFollowedTags,
   showReplyParent,
   clearWhenRefresh,
+  moreAvailable, // Shoal: bump to say new items can be loaded after "The end."
 }) {
   const snapStates = useSnapshot(states);
   const autoHideBars = snapStates.settings.autoHideBars;
@@ -422,6 +424,11 @@ function Timeline({
     }
     loadItems(true);
   }, [clearWhenRefresh, refresh]);
+
+  // Shoal
+  useEffect(() => {
+    if (moreAvailable) setShowMore(true);
+  }, [moreAvailable]);
 
   // useEffect(() => {
   //   if (reachStart) {
@@ -702,6 +709,8 @@ export const TimelineItem = memo(
     console.debug('RENDER TimelineItem', status.id);
     const { id: statusID, reblog, items, type, _pinned } = status;
     if (_pinned) useItemID = false;
+    // Shoal: For You's "all caught up" marker
+    if (status._fyCaughtUp) return <CaughtUpItem count={status._fyCount} />;
     const actualStatusID = reblog?.id || statusID;
     const url = instance
       ? `/${instance}/s/${actualStatusID}`
@@ -934,8 +943,10 @@ export const TimelineItem = memo(
       );
     }
 
+    // Shoal: For You posts come in their own <li>, with the reasons they're shown
+    const ItemContainer = status._fy ? ForYouItem : 'li';
     return (
-      <li key={itemKey}>
+      <ItemContainer key={itemKey} fy={status._fy}>
         <Link as="div" class="status-link timeline-item" to={url}>
           {useItemID ? (
             <Status
@@ -959,7 +970,7 @@ export const TimelineItem = memo(
             />
           )}
         </Link>
-      </li>
+      </ItemContainer>
     );
   },
   (oldProps, newProps) => {

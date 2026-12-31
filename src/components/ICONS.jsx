@@ -81,6 +81,8 @@ export { default as share } from '@mingcute/icons/core-regular/share-2';
 export { default as sparkles } from '@mingcute/icons/core-regular/sparkles';
 export { default as sparkles2 } from '@mingcute/icons/core-regular/sparkles-2';
 // Shoal
+export { default as tune } from '@mingcute/icons/core-regular/settings-6';
+export { default as foryou } from '@mingcute/icons/core-regular/magic-2';
 export { default as exit } from '@mingcute/icons/core-regular/exit';
 export { default as translate } from '@mingcute/icons/core-regular/translate';
 export { default as play } from '@mingcute/icons/core-filled/play';

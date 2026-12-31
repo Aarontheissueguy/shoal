@@ -1,0 +1,55 @@
+/* Shoal: the For You page. */
+.foryou-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.foryou-title-icon {
+  color: var(--shoal-accent);
+}
+/* first start: pick topics */
+.foryou-onboard {
+  margin: 4px 16px 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--shoal-grad-soft);
+  border: 1px solid color-mix(in srgb, var(--shoal-accent) 22%, transparent);
+  animation: shoal-fade-in 0.3s ease;
+}
+.foryou-onboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foryou-onboard p {
+  margin: 2px 0 10px;
+  font-size: 13px;
+}
+.foryou-onboard-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.foryou-onboard-done {
+  margin-top: 12px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--shoal-grad);
+  color: #fff;
+  font-weight: 600;
+}
+.foryou-added {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 16px 6px;
+  font-size: 13px;
+  color: var(--text-insignificant-color);
+}
+.foryou-added .icon {
+  color: var(--green-color);
+}
+.foryou-added button {
+  margin-inline-start: auto;
+}

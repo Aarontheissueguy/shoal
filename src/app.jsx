@@ -57,6 +57,7 @@ import Search from './pages/search';
 import StatusRoute from './pages/status-route';
 import Trending from './pages/trending';
 import Welcome from './pages/welcome';
+import ForYou from './shoal/foryou/for-you';
 import GroupPage from './shoal/groups/group-page';
 import GroupsHome, { OldGroupsRoute } from './shoal/groups/groups-home';
 import PersonPage from './shoal/groups/person-page';
@@ -893,6 +894,15 @@ function SecondaryRoutes() {
           </AuthRoute>
         }
       />
+      {/* Shoal */}
+      <Route
+        path="/foryou"
+        element={
+          <AuthRoute>
+            <ForYou />
+          </AuthRoute>
+        }
+      />
       <Route
         path="/catchup"
         element={
@@ -931,6 +941,7 @@ function SecondaryRoutes() {
         }
       />
       {/* Shoal */}
+      <Route path="/:instance/foryou" element={<ForYou />} />
       <Route path="/groups" element={<GroupsHome />} />
       <Route path="/groups/u/:handle" element={<PersonPage />} />
       <Route path="/groups/:handle" element={<GroupPage />} />
