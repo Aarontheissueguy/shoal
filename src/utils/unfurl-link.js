@@ -180,7 +180,12 @@ function _unfurlMastodonLink(instance, url) {
 }
 
 const unfurlMastodonLink = (instance, url, signal) =>
-  unfurlQueue.add(() => _unfurlMastodonLink(instance, url), { signal });
+  unfurlQueue
+    .add(() => _unfurlMastodonLink(instance, url), { signal })
+    .catch((e) => {
+      // Shoal: you left the post before its turn came
+      if (e?.name !== 'AbortError') throw e;
+    });
 const unfurlCollectionLink = (instance, url) =>
   unfurlQueue.add(() => _unfurlCollectionLink(instance, url));
 
