@@ -38,6 +38,7 @@ const states = proxy({
   notificationsShowNew: false,
   notificationsLastFetchTime: null,
   reloadStatusPage: 0,
+  ownPostTick: 0, // Shoal: bumps when you publish a post (feeds show it on top)
   reloadGenericAccounts: {
     id: null,
     counter: 0,

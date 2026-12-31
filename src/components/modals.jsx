@@ -5,6 +5,8 @@ import { subscribe, useSnapshot } from 'valtio';
 
 import Accounts from '../pages/accounts';
 import Settings from '../pages/settings';
+import { addOwnPost } from '../shoal/utils/own-posts';
+import { api } from '../utils/api';
 import { useAuth } from '../utils/auth-context';
 import focusDeck from '../utils/focus-deck';
 import showToast from '../utils/show-toast';
@@ -87,6 +89,21 @@ export default function Modals() {
               window.__SHARED_DATA__ = null;
               if (newStatus) {
                 states.reloadStatusPage++;
+                // Shoal: open comment lists show your reply right away, and your feeds
+                // show your new post on top.
+                if (!scheduledAt) {
+                  if (type === 'reply') {
+                    window.dispatchEvent(
+                      new CustomEvent('shoal-reply-posted', {
+                        detail: { status: newStatus },
+                      }),
+                    );
+                  } else {
+                    addOwnPost(newStatus, instance || api().instance, {
+                      onlyIfPinned: type === 'edit',
+                    });
+                  }
+                }
                 if (scheduledAt) states.reloadScheduledPosts++;
                 showToast({
                   text: {

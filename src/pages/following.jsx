@@ -162,6 +162,8 @@ function Following({ title, path, id, ...props }) {
       checkForUpdates={checkForUpdates}
       useItemID
       boostsCarousel={snapStates.settings.boostsCarousel}
+      // Shoal: reload when you publish, so your new post shows on top.
+      refresh={snapStates.ownPostTick}
       {...props}
       // allowFilters
       filterContext="home"
