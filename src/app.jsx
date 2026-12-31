@@ -64,6 +64,7 @@ import PersonPage from './shoal/groups/person-page';
 import GroupPostPage from './shoal/groups/post-page';
 import useLateUnderlay from './shoal/utils/late-underlay';
 import { GROUP_POST_PATH, underlayLocation } from './shoal/utils/nav-trail';
+import Watch from './shoal/watch/watch';
 import {
   api,
   hasInstance,
@@ -942,6 +943,7 @@ function SecondaryRoutes() {
       />
       {/* Shoal */}
       <Route path="/:instance/foryou" element={<ForYou />} />
+      <Route path="/watch" element={<Watch />} />
       <Route path="/groups" element={<GroupsHome />} />
       <Route path="/groups/u/:handle" element={<PersonPage />} />
       <Route path="/groups/:handle" element={<GroupPage />} />

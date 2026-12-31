@@ -203,6 +203,12 @@ function NavMenu(props) {
                   <Trans>For You</Trans>
                 </span>
               </MenuLink>
+              <MenuLink to="/watch">
+                <Icon icon="play" size="l" />{' '}
+                <span>
+                  <Trans>Watch</Trans>
+                </span>
+              </MenuLink>
               <MenuLink to="/groups">
                 <Icon icon="group" size="l" />{' '}
                 <span>

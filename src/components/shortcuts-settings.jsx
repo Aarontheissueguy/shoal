@@ -36,6 +36,7 @@ export const SHORTCUTS_LIMIT = 9;
 const TYPES = [
   'following',
   'foryou', // Shoal
+  'watch', // Shoal
   'communities', // Shoal
   'mentions',
   'notifications',
@@ -55,6 +56,7 @@ const TYPE_TEXT = {
   following: msg`Home / Following`,
   // Shoal
   foryou: msg`For You`,
+  watch: msg`Watch`,
   communities: msg`Groups`,
   notifications: msg`Notifications`,
   public: msg`Public (Local / Federated)`,
@@ -162,6 +164,12 @@ export const SHORTCUTS_META = {
     title: msg`For You`,
     path: '/foryou',
     icon: 'foryou',
+  },
+  watch: {
+    id: 'watch',
+    title: msg`Watch`,
+    path: '/watch',
+    icon: 'play',
   },
   communities: {
     id: 'communities',

@@ -1,0 +1,533 @@
+/* Shoal Watch: one video at a time, snapping vertically, with only the author and the buttons
+   on it. Everything else folds away: the caption and source behind the author's arrow, and
+   feeds, topics and settings (the <header>) behind ⋯, over the top of the video.
+   Desktop: [ video (9:16, sized from the height) ][ buttons ][ comments, if opened ]
+   Phones: the video fills the screen; buttons sit at the right above the author. */
+
+.watch-page {
+  overflow: hidden !important;
+  --watch-rail-w: 76px;
+  --watch-comments-w: 22rem;
+  --watch-video-w: 400px;
+  --watch-stage-w: min(100%, 40rem);
+}
+.watch-page.wide {
+  --watch-stage-w: calc(var(--watch-video-w) + var(--watch-rail-w));
+}
+.watch-page.wide.with-comments {
+  --watch-stage-w: calc(
+    var(--watch-video-w) + var(--watch-rail-w) + var(--watch-comments-w)
+  );
+}
+
+/* The deck: full height, full width (Phanpy's header layout comes from `.deck > header`). */
+.watch-deck.deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: var(--bg-color);
+}
+/* With the tab bar: at the bottom on phones, at the top on desktop (as in shortcuts.css). */
+@media (max-width: calc(40em - 1px)), (min-width: 40em) and (hover: none) {
+  #app[data-shortcuts-view-mode='tab-menu-bar'] .watch-deck.deck {
+    min-height: 0;
+    height: calc(100dvh - 52px - env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 40em) and (hover: hover) {
+  #app[data-shortcuts-view-mode='tab-menu-bar'] .watch-deck.deck {
+    margin-top: 44px;
+    min-height: 0;
+    height: calc(100dvh - 44px);
+  }
+}
+.watch-deck.deck > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--outline-color);
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 8px 32px var(--drop-shadow-color);
+}
+.watch-head {
+  max-width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.watch-deck > header .header-grid {
+  border-bottom: 0;
+  min-height: 2.75em;
+  background: transparent;
+}
+.watch-deck > header h1.watch-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+}
+.watch-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 8px 2px 0;
+}
+.watch-chips .foryou-chips {
+  padding-block: 2px;
+}
+
+.watch-head .foryou-status {
+  padding: 2px 12px 6px;
+}
+.watch-head .foryou-status .loader-container {
+  display: inline-block;
+  vertical-align: middle;
+  transform: scale(0.6);
+}
+
+/* Sign-in hint (until closed with ×). */
+.watch-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--link-color) 10%, var(--bg-color));
+  border: 1px solid color-mix(in srgb, var(--link-color) 25%, transparent);
+  font-size: 13px;
+}
+.watch-hint > .watch-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.watch-hint > .icon {
+  flex-shrink: 0;
+}
+.watch-hint > button.small {
+  flex-shrink: 0;
+}
+
+/* --- the stage ------------------------------------------------------------------------ */
+.watch-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.watch-stage {
+  display: flex;
+  width: var(--watch-stage-w);
+  max-width: 100%;
+  height: 100%;
+}
+.watch-scroller {
+  position: relative;
+  overflow-anchor: none;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: #000;
+  -webkit-overflow-scrolling: touch;
+}
+.watch-scroller::-webkit-scrollbar {
+  display: none;
+}
+.watch-page.wide .watch-scroller {
+  flex: 0 0 var(--watch-video-w);
+  border-radius: 14px;
+  margin: 10px 0;
+  height: calc(100% - 20px);
+}
+
+.watch-item {
+  position: relative;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  color: #fff;
+}
+.watch-player {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.watch-poster,
+.watch-slot,
+.watch-slot > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.watch-poster,
+.watch-slot > video {
+  object-fit: contain;
+  background: transparent;
+}
+.watch-slot {
+  cursor: pointer;
+}
+.watch-player .blurred {
+  filter: blur(28px) brightness(0.6);
+}
+.watch-reveal,
+.watch-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: 15px;
+}
+.watch-play {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Caption and (on phones) buttons at the bottom, side by side so they never overlap. */
+.watch-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 48px 10px 12px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.watch-overlay > * {
+  pointer-events: auto;
+}
+.watch-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+.watch-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.watch-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff !important;
+  text-decoration: none;
+}
+.watch-name img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.watch-name b,
+.watch-acct {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watch-name b {
+  flex-shrink: 0;
+  max-width: 60%;
+}
+.watch-name b:last-child {
+  flex-shrink: 1;
+  max-width: none;
+}
+.watch-acct {
+  color: rgba(255, 255, 255, 0.72);
+  min-width: 0;
+}
+.watch-follow {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+}
+.watch-followed {
+  font-size: 12px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.watch-caption {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 40vh;
+  overflow: auto;
+}
+.watch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+}
+/* Pills sit on the dark shade in light and dark mode alike. */
+.watch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  white-space: nowrap;
+}
+.watch-pill.strong {
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.28);
+}
+.watch-pill.ai {
+  background: rgba(250, 204, 21, 0.35);
+}
+.watch-time {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Unfolds the caption and where the video is from. */
+.watch-details {
+  flex-shrink: 0;
+  display: flex;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.watch-details[aria-expanded='false'] .icon {
+  rotate: 180deg;
+}
+a.watch-pill {
+  text-decoration: none;
+}
+a.watch-pill:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+/* Browsers start videos silent. Gone once you turn the sound on. */
+.watch-unmute {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  translate: -50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 13px;
+}
+.watch-page.wide .watch-unmute {
+  top: 24px;
+  /* over the video, not over the whole stage */
+  left: calc(50% - (var(--watch-stage-w) - var(--watch-video-w)) / 2);
+}
+
+/* Buttons. */
+.watch-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.watch-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 52px;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.watch-act:hover {
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+}
+.watch-act.liked {
+  color: var(--favourite-color, #f43f5e);
+}
+.watch-act.boosted {
+  color: var(--reblog-color, #8b5cf6);
+}
+.watch-act.open {
+  background: rgba(255, 255, 255, 0.28);
+}
+/* Desktop: the buttons stand beside the video, on the page. */
+.watch-rail-col {
+  flex: 0 0 var(--watch-rail-w);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+.watch-rail-col .watch-act {
+  background: var(--bg-faded-color);
+  color: var(--text-color);
+}
+.watch-rail-col .watch-act:hover {
+  background: color-mix(in srgb, var(--link-color) 14%, var(--bg-faded-color));
+  color: var(--text-color);
+}
+.watch-rail-col .watch-act.open {
+  background: color-mix(in srgb, var(--link-color) 22%, var(--bg-faded-color));
+}
+.watch-rail-col .watch-act.liked {
+  color: var(--favourite-color, #f43f5e);
+}
+.watch-rail-col .watch-act.boosted {
+  color: var(--reblog-color, #8b5cf6);
+}
+
+.watch-empty,
+.watch-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 10px;
+  color: #ddd;
+}
+.watch-end h3 {
+  margin: 0;
+}
+
+/* Comments: beside the video on wide screens, in a sheet on phones. */
+.watch-comments {
+  flex: 0 0 var(--watch-comments-w);
+  min-width: 0;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--outline-color);
+  padding: 10px 14px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.watch-comments-sheet .watch-comments {
+  width: auto;
+  border: 0;
+  max-height: 70vh;
+}
+.watch-comments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.watch-comments-sheet .watch-comments-head {
+  padding-inline-end: 44px;
+}
+.watch-comments-head h3 {
+  margin: 6px 0;
+  font-size: 15px;
+}
+.watch-comments ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.watch-comments li {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--outline-color);
+}
+.watch-comments li img,
+.watch-avatar-blank {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: var(--bg-faded-color);
+}
+.watch-comments li p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The floating compose and shortcut buttons would cover captions and controls. */
+body:has(#watch-page) :is(#compose-button, #shortcuts-button) {
+  display: none !important;
+}
+.watch-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #fff;
+}
+.watch-comments li.own {
+  background: color-mix(in srgb, var(--link-color) 7%, transparent);
+  border-radius: 8px;
+  padding-inline: 6px;
+}
+/* Waiting for your server to confirm a like/boost. */
+.watch-act.busy {
+  opacity: 0.6;
+  animation: watch-pulse 1s ease-in-out infinite;
+}
+@keyframes watch-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.watch-follow .loader-container {
+  display: inline-block;
+  transform: scale(0.5);
+  vertical-align: middle;
+  margin: -8px -6px;
+}
