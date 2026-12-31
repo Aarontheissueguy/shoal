@@ -223,12 +223,15 @@ function NavMenu(props) {
                   </span>
                 </MenuLink>
               )}
-              <MenuLink to="/catchup">
-                <Icon icon="history2" size="l" />
-                <span>
-                  <Trans>Catch-up</Trans>
-                </span>
-              </MenuLink>
+              {/* Shoal: Catch-up is off by default */}
+              {snapStates.settings.showCatchup && (
+                <MenuLink to="/catchup">
+                  <Icon icon="history2" size="l" />
+                  <span>
+                    <Trans>Catch-up</Trans>
+                  </span>
+                </MenuLink>
+              )}
               {supports('@mastodon/mentions') && (
                 <MenuLink to="/mentions">
                   <Icon icon="at" size="l" />{' '}

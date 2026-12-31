@@ -581,6 +581,21 @@ function Settings({ onClose }) {
                     </span>
                   </label>
                 </li>
+                {/* Shoal */}
+                <li class="block">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={snapStates.settings.showCatchup}
+                      onChange={(e) => {
+                        states.settings.showCatchup = e.target.checked;
+                      }}
+                    />
+                    <span>
+                      <Trans>Show Catch-up in the menu</Trans>
+                    </span>
+                  </label>
+                </li>
                 <li class="block">
                   <label>
                     <input

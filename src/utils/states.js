@@ -102,21 +102,35 @@ const states = proxy({
     autoHideBars: true,
     postUsernameOnly: false,
     inlineActions: true, // Shoal: show reply/boost/like/bookmark on posts in timelines
+    showCatchup: false, // Shoal: Phanpy's Catch-up view in the menu (off by default)
   },
 });
 
 export default states;
+
+// Shoal: what accounts start with, in a tab bar
+const DEFAULT_SHORTCUTS = [
+  { type: 'following' },
+  { type: 'foryou' },
+  { type: 'watch' },
+  { type: 'communities' }, // Groups
+  { type: 'notifications' },
+];
 
 export function initStates() {
   clearAccountCaches();
   // init all account based states
   // all keys that uses store.account.get() should be initialized here
   states.notificationsLast = store.account.get('notificationsLast') || null;
-  states.shortcuts = store.account.get('shortcuts') ?? [];
+  states.shortcuts =
+    store.account.get('shortcuts') ?? structuredClone(DEFAULT_SHORTCUTS);
   states.settings.autoRefresh =
     store.account.get('settings-autoRefresh') ?? false;
   states.settings.shortcutsViewMode =
-    store.account.get('settings-shortcutsViewMode') ?? null;
+    store.account.get('settings-shortcutsViewMode') ??
+    (store.account.get('settings-shortcutsColumnsMode')
+      ? null
+      : 'tab-menu-bar');
   if (store.account.get('settings-shortcutsColumnsMode')) {
     states.settings.shortcutsColumnsMode = true;
   }
@@ -137,12 +151,13 @@ export function initStates() {
   states.settings.composerGIFPicker =
     store.account.get('settings-composerGIFPicker') ?? false;
   states.settings.cloakMode = store.account.get('settings-cloakMode') ?? false;
+  // Shoal: a short menu to start with. Settings can bring these back.
   states.settings.hideTrendingTimeline =
-    store.account.get('settings-hideTrendingTimeline') ?? false;
+    store.account.get('settings-hideTrendingTimeline') ?? true;
   states.settings.hideLocalTimeline =
-    store.account.get('settings-hideLocalTimeline') ?? false;
+    store.account.get('settings-hideLocalTimeline') ?? true;
   states.settings.hideFederatedTimeline =
-    store.account.get('settings-hideFederatedTimeline') ?? false;
+    store.account.get('settings-hideFederatedTimeline') ?? true;
   states.settings.hidePostMetrics =
     store.account.get('settings-hidePostMetrics') ?? false;
   states.settings.hideProfileMetrics =
@@ -158,6 +173,8 @@ export function initStates() {
   // Shoal
   states.settings.inlineActions =
     store.account.get('settings-inlineActions') ?? true;
+  states.settings.showCatchup =
+    store.account.get('settings-showCatchup') ?? false;
 }
 
 subscribeKey(states, 'notificationsLast', (v) => {
@@ -232,6 +249,9 @@ subscribe(states, (changes) => {
       store.account.set('settings-autoHideBars', !!value);
     }
     // Shoal
+    if (path.join('.') === 'settings.showCatchup') {
+      store.account.set('settings-showCatchup', !!value);
+    }
     if (path.join('.') === 'settings.inlineActions') {
       store.account.set('settings-inlineActions', !!value);
     }
