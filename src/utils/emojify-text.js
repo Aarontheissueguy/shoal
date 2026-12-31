@@ -39,8 +39,27 @@ function emojifyText(text, emojis = []) {
       ? `<source srcset="${escapeHTML(staticUrl)}" media="(prefers-reduced-motion: reduce)"></source>`
       : '';
 
-    return `<picture>${sourceTag}<img class="shortcode-emoji emoji" src="${escapeHTML(url)}" alt="${escapedShortcode}" title="${escapeHTML(shortcode)}" width="16" height="16" loading="lazy" decoding="async" fetchPriority="low" onload="try { this.dataset.isLarger = this.naturalWidth > (this.width * 2) || this.naturalHeight > (this.height * 2) } catch (e) {}" /></picture>`;
+    return `<picture>${sourceTag}<img class="shortcode-emoji emoji" src="${escapeHTML(url)}" alt="${escapedShortcode}" title="${escapeHTML(shortcode)}" width="16" height="16" loading="lazy" decoding="async" fetchPriority="low" /></picture>`;
   });
+}
+
+// Shoal: no inline onload="" (the Content-Security-Policy forbids inline scripts, which
+// keeps HTML from other servers from running any): emoji sizes are checked here instead.
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'load',
+    (e) => {
+      const img = e.target;
+      if (img?.tagName !== 'IMG' || !img.classList.contains('shortcode-emoji'))
+        return;
+      try {
+        img.dataset.isLarger =
+          img.naturalWidth > img.width * 2 ||
+          img.naturalHeight > img.height * 2;
+      } catch (err) {}
+    },
+    true,
+  );
 }
 
 export default emojifyText;
