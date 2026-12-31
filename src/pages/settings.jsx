@@ -14,6 +14,7 @@ import LangSelector from '../components/lang-selector';
 import Link from '../components/link';
 import RelativeTime from '../components/relative-time';
 import languages from '../data/translang-languages';
+import { isLite, setLite } from '../shoal/utils/lite-mode';
 import { api, getPreferences, setPreferences } from '../utils/api';
 import getTranslateTargetLanguage from '../utils/get-translate-target-language';
 import localeCode2Text from '../utils/localeCode2Text';
@@ -306,6 +307,30 @@ function Settings({ onClose }) {
         </section>
         <section>
           <ul class="checkbox-list">
+            {/* Shoal */}
+            <li class="block">
+              <label>
+                <input
+                  type="checkbox"
+                  id="lite-mode"
+                  defaultChecked={isLite()}
+                  onChange={(e) => {
+                    setLite(e.target.checked);
+                  }}
+                />
+                <span>
+                  <Trans>Lite mode</Trans>
+                  <br />
+                  <small class="insignificant">
+                    <Trans>
+                      For slow phones and computers: fewer animations, still
+                      pictures instead of GIFs, and fewer posts in For You. Only
+                      on this device.
+                    </Trans>
+                  </small>
+                </span>
+              </label>
+            </li>
             <li class="block">
               <label>
                 <input

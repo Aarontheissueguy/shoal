@@ -12,6 +12,7 @@ import {
 } from 'preact/hooks';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
+import { isLite } from '../shoal/utils/lite-mode';
 import formatDuration from '../utils/format-duration';
 import mem from '../utils/mem';
 import states from '../utils/states';
@@ -586,7 +587,8 @@ function Media({
     const loopable = original.duration < 61;
     const formattedDuration = formatDuration(original.duration);
     const hoverAnimate = !showOriginal && !autoAnimate && isGIF;
-    const autoGIFAnimate = !showOriginal && autoAnimate && isGIF;
+    // Shoal: in Lite mode GIFs play when you open them
+    const autoGIFAnimate = !showOriginal && autoAnimate && isGIF && !isLite();
     const showProgress = original.duration > 5;
 
     // This string is only for autoplay + muted to work on Mobile Safari

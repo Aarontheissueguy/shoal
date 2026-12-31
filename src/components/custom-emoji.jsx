@@ -1,4 +1,7 @@
+import { isLite } from '../shoal/utils/lite-mode';
+
 export default function CustomEmoji({ staticUrl, alt, url }) {
+  if (staticUrl && isLite()) url = staticUrl; // Shoal: Lite mode shows the still picture
   return (
     <picture>
       {staticUrl && (
