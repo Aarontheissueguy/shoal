@@ -1,5 +1,6 @@
 import './translation-block.css';
 
+import { i18n } from '@lingui/core';
 import { Trans, useLingui } from '@lingui/react/macro';
 import PQueue from 'p-queue';
 import pRetry from 'p-retry';
@@ -115,6 +116,25 @@ const throttledBrowserTranslate = ({ text, source, target, signal }) =>
     signal,
   });
 
+// Shoal: the languages to pick from, made once and only when a block is opened. Looking up
+// their ~250 names for every post took most of the time a thread needed to open.
+let sourceOptions;
+let sourceOptionsLocale;
+function getSourceOptions() {
+  if (!sourceOptions || sourceOptionsLocale !== i18n.locale) {
+    sourceOptionsLocale = i18n.locale;
+    sourceOptions = sourceLanguages.map((l) => {
+      const common = localeCode2Text({ code: l.code, fallback: l.name });
+      const native = localeCode2Text({ code: l.code, locale: l.code });
+      return {
+        code: l.code,
+        label: native && common !== native ? `${native} - ${common}` : common,
+      };
+    });
+  }
+  return sourceOptions;
+}
+
 function TranslationBlock({
   forceTranslate,
   sourceLanguage,
@@ -129,6 +149,7 @@ function TranslationBlock({
   const [pronunciationContent, setPronunciationContent] = useState(null);
   const [translatedContent, setTranslatedContent] = useState(null);
   const [detectedLang, setDetectedLang] = useState(null);
+  const [opened, setOpened] = useState(false); // Shoal
   const detailsRef = useRef();
   const abortControllerRef = useRef();
 
@@ -246,7 +267,12 @@ function TranslationBlock({
         e.preventDefault();
       }}
     >
-      <details ref={detailsRef}>
+      <details
+        ref={detailsRef}
+        onToggle={(e) => {
+          if (e.currentTarget.open) setOpened(true);
+        }}
+      >
         <summary>
           <button
             type="button"
@@ -281,26 +307,17 @@ function TranslationBlock({
                 translate();
               }}
             >
-              {sourceLanguages.map((l) => {
-                const common = localeCode2Text({
-                  code: l.code,
-                  fallback: l.name,
-                });
-                const native = localeCode2Text({
-                  code: l.code,
-                  locale: l.code,
-                });
-                const showCommon = native && common !== native;
-                return (
+              {opened ? (
+                getSourceOptions().map((l) => (
                   <option value={l.code}>
                     {l.code === 'auto'
                       ? t`Auto (${detectedLang ?? '…'})`
-                      : showCommon
-                        ? `${native} - ${common}`
-                        : common}
+                      : l.label}
                   </option>
-                );
-              })}
+                ))
+              ) : (
+                <option value="auto">{t`Auto (${detectedLang ?? '…'})`}</option>
+              )}
             </select>{' '}
             <span>→ {targetLangText}</span>
             <Loader abrupt hidden={uiState !== 'loading'} />
