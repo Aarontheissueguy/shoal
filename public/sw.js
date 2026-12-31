@@ -356,7 +356,7 @@ self.addEventListener('push', (event) => {
         body,
         icon,
         dir: 'auto',
-        badge: '/logo-badge-72.png',
+        badge: './logo-badge-72.png', // Shoal: relative, so it also works in a subfolder
         lang: preferred_locale,
         tag: notification_id,
         timestamp: Date.now(),
