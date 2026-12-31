@@ -196,6 +196,13 @@ function NavMenu(props) {
           </MenuLink>
           {authenticated ? (
             <>
+              {/* Shoal */}
+              <MenuLink to="/groups">
+                <Icon icon="group" size="l" />{' '}
+                <span>
+                  <Trans>Groups</Trans>
+                </span>
+              </MenuLink>
               {showFollowing && (
                 <MenuLink to="/following">
                   <Icon icon="following" size="l" />{' '}

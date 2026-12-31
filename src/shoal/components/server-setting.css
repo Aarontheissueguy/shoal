@@ -1,0 +1,47 @@
+/* In Settings' checkbox list (a shared two-column grid) the block spans both columns;
+   otherwise it widens the checkbox column and squeezes every other row. */
+#settings-container section .checkbox-list > li > .shoal-server-setting {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: start;
+
+  /* Label on the left, choice on the right */
+  > label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+
+    > span {
+      flex: 1 1 12em;
+    }
+    > select {
+      max-width: 100%;
+    }
+  }
+  > button.plain6 {
+    align-self: flex-start;
+  }
+  .shoal-server-custom {
+    display: flex;
+    gap: 6px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  .loops-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    text-align: start;
+  }
+}

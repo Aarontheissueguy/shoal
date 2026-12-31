@@ -1,4 +1,5 @@
 import './search.css';
+import '../shoal/groups/groups.css';
 
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -23,6 +24,7 @@ import NavMenu from '../components/nav-menu';
 import RecentSearches from '../components/recent-searches';
 import SearchForm from '../components/search-form';
 import Status from '../components/status';
+import { groupPath, findGroups } from '../shoal/groups/lemmy';
 import { api } from '../utils/api';
 import { fetchRelationships } from '../utils/relationships';
 import setRef from '../utils/set-ref';
@@ -65,6 +67,9 @@ function Search({ columnMode, ...props }) {
       case 'hashtags':
         title = t`Search: ${q} (Hashtags)`;
         break;
+      case 'groups': // Shoal
+        title = t`Search: ${q} (Groups)`;
+        break;
       default:
         title = t`Search: ${q}`;
     }
@@ -87,7 +92,10 @@ function Search({ columnMode, ...props }) {
   const [accountResults, setAccountResults] = useState([]);
   const [hashtagResults, setHashtagResults] = useState([]);
   const [collectionResults, setCollectionResults] = useState([]);
+  // Shoal: groups (searched across the fediverse through a Lemmy server)
+  const [groupResults, setGroupResults] = useState([]);
   useEffect(() => {
+    setGroupResults([]);
     setStatusResults([]);
     setAccountResults([]);
     setHashtagResults([]);
@@ -98,6 +106,7 @@ function Search({ columnMode, ...props }) {
     accounts: accountResults,
     hashtags: hashtagResults,
     collections: collectionResults,
+    groups: groupResults, // Shoal
   };
   const setTypeResultsFunc = {
     statuses: setStatusResults,
@@ -171,6 +180,39 @@ function Search({ columnMode, ...props }) {
           </li>
         ),
       },
+      // Shoal
+      {
+        key: 'groups',
+        label: t`Groups`,
+        seeMoreLabel: t`See more groups`,
+        emptyLabel: t`No groups found.`,
+        listClass: 'link-list group-results',
+        results: groupResults,
+        renderItem: (item) => (
+          <li key={item.handle}>
+            <Link to={groupPath(item.handle)}>
+              {item.icon ? (
+                <img
+                  class="group-search-icon"
+                  src={item.icon}
+                  alt=""
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                />
+              ) : (
+                <Icon icon="group" alt="!" />
+              )}
+              <span>
+                {item.title} <small class="insignificant">!{item.handle}</small>
+              </span>
+              {!!item.subscribers && (
+                <span class="count">{shortenNumber(item.subscribers)}</span>
+              )}
+            </Link>
+          </li>
+        ),
+      },
       {
         key: 'statuses',
         label: t`Posts`,
@@ -206,6 +248,7 @@ function Search({ columnMode, ...props }) {
     accountResults,
     hashtagResults,
     collectionResults,
+    groupResults,
     statusResults,
     instance,
     relationshipsMap,
@@ -230,6 +273,19 @@ function Search({ columnMode, ...props }) {
     }
 
     const searchId = ++searchIdRef.current;
+
+    // Shoal: groups come from a Lemmy server, alongside (or instead of) your server's search.
+    if (!type || type === 'groups') {
+      findGroups(q, type ? 40 : SHORT_LIMIT).then((list) => {
+        if (searchIdRef.current !== searchId) return;
+        setGroupResults(list);
+        if (type === 'groups') {
+          setShowMore(false);
+          setUIState('default');
+        }
+      });
+      if (type === 'groups') return;
+    }
 
     (async () => {
       const params = {
@@ -476,6 +532,12 @@ function Search({ columnMode, ...props }) {
                   label: t`Posts`,
                   type: 'statuses',
                   to: `/search?q=${encodeURIComponent(q)}&type=statuses`,
+                },
+                // Shoal
+                {
+                  label: t`Groups`,
+                  type: 'groups',
+                  to: `/search?q=${encodeURIComponent(q)}&type=groups`,
                 },
               ]
                 .sort((a, b) => {

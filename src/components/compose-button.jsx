@@ -5,6 +5,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import { useLongPress } from 'use-long-press';
 import { useSnapshot } from 'valtio';
 
+import { groupComposeFor } from '../shoal/groups/group-compose';
 import { api } from '../utils/api';
 import haptics from '../utils/haptics';
 import niceDateTime from '../utils/nice-date-time';
@@ -63,6 +64,13 @@ export default function ComposeButton() {
     if (snapStates.composerState.minimized) {
       states.composerState.minimized = false;
       openOSK();
+      return;
+    }
+
+    // Shoal: on the Groups pages the button posts to a group.
+    const groupCompose = !columnMode && groupComposeFor(states.currentLocation);
+    if (groupCompose) {
+      states.showGroupCompose = groupCompose;
       return;
     }
 

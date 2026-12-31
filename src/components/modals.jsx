@@ -5,6 +5,7 @@ import { subscribe, useSnapshot } from 'valtio';
 
 import Accounts from '../pages/accounts';
 import Settings from '../pages/settings';
+import GroupCompose from '../shoal/groups/group-compose';
 import { addOwnPost } from '../shoal/utils/own-posts';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth-context';
@@ -357,6 +358,21 @@ export default function Modals() {
                 snapStates.showQrScannerModal.onClose(...args);
               }
               states.showQrScannerModal = false;
+            }}
+          />
+        </Modal>
+      )}
+      {/* Shoal: posting to a group (the compose button on the Groups pages). */}
+      {isLoggedIn && !!snapStates.showGroupCompose && (
+        <Modal
+          onClose={() => {
+            states.showGroupCompose = false;
+          }}
+        >
+          <GroupCompose
+            handle={snapStates.showGroupCompose.handle}
+            onClose={() => {
+              states.showGroupCompose = false;
             }}
           />
         </Modal>

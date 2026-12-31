@@ -1,0 +1,31 @@
+/* Shoal: posting to a group */
+#group-compose main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#group-compose label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#group-compose :is(input, select, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+}
+#group-compose p {
+  margin: 0;
+  font-size: 13px;
+}
+.group-compose-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.group-compose-actions > .plain {
+  padding-inline: 0;
+}
+.group-compose-error {
+  color: var(--red-text-color);
+}

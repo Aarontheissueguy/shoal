@@ -71,6 +71,7 @@ const states = proxy({
   showQrCodeModal: false,
   showQrScannerModal: false,
   showImportExportAccounts: false,
+  showGroupCompose: false, // Shoal
   // false, or { inSettings: true } when opened from Settings
   showBoostsCarouselInfo: false,
   showSearchCommand: false,
@@ -256,6 +257,7 @@ export function hideAllModals() {
   states.showQrScannerModal = false;
   states.showBoostsCarouselInfo = false;
   states.showImportExportAccounts = false;
+  states.showGroupCompose = false; // Shoal
 }
 
 export function statusKey(id, instance) {

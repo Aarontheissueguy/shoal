@@ -72,7 +72,8 @@ function Home() {
   );
 }
 
-function NotificationsLink() {
+// Shoal: exported, Shoal's pages have it in their header too
+export function NotificationsLink() {
   const { t } = useLingui();
   const snapStates = useSnapshot(states);
   const notificationLinkRef = useRef();

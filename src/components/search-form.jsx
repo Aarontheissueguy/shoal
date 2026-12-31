@@ -3,6 +3,7 @@ import { forwardRef } from 'preact/compat';
 import { useImperativeHandle, useMemo, useRef, useState } from 'preact/hooks';
 import { useSearchParams } from 'react-router-dom';
 
+import { groupPath } from '../shoal/groups/lemmy';
 import { api } from '../utils/api';
 import { addToSearchHistory, getSearchHistory } from '../utils/search-history';
 
@@ -40,6 +41,25 @@ export const generateSearchItemData = (query, queryType, instance) => {
     );
     to = `/${instance}/t/${hashtagText}`;
     icon = 'hashtag';
+  } else if (queryType === 'groups') {
+    // Shoal: "!name@host" opens that group directly
+    const m = query.match(/^!([\w.-]+)@([\w.-]+\.[a-z]{2,})$/i);
+    label = m ? (
+      <Trans>
+        Open group{' '}
+        <mark>
+          !{m[1]}@{m[2]}
+        </mark>
+      </Trans>
+    ) : (
+      <Trans>
+        Groups with <q>{query}</q>
+      </Trans>
+    );
+    to = m
+      ? groupPath(`${m[1]}@${m[2]}`.toLowerCase())
+      : `/search?q=${encodeURIComponent(query.replace(/^!/, ''))}&type=groups`;
+    icon = 'group';
   } else {
     // Default/general search
     label = (
@@ -153,6 +173,13 @@ const SearchForm = forwardRef((props, ref) => {
       {
         ...generateSearchItemData(query, 'accounts', instance),
         queryType: 'accounts',
+      },
+      // Shoal: groups search
+      {
+        ...generateSearchItemData(query, 'groups', instance),
+        hidden: /^[@＠#＃]/.test(query) || /^https?:/.test(query),
+        top: /^!/.test(query),
+        queryType: 'groups',
       },
     ];
 

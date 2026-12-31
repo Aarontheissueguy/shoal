@@ -1,0 +1,300 @@
+/* Shoal: the Feed and Topic rows and the status line, and the colours Shoal adds to Phanpy's. */
+:root {
+  --shoal-grad: linear-gradient(120deg, #7c5cff 0%, #3b82f6 50%, #14b8a6 100%);
+  --shoal-grad-soft: linear-gradient(
+    120deg,
+    color-mix(in srgb, #7c5cff 14%, transparent),
+    color-mix(in srgb, #3b82f6 10%, transparent),
+    color-mix(in srgb, #14b8a6 14%, transparent)
+  );
+  --shoal-accent: #5b6cff;
+  --shoal-c1: #3b82f6;
+  --shoal-c2: #6366f1;
+  --shoal-c3: #14b8a6;
+  --shoal-c4: #22c55e;
+  --shoal-c5: #a855f7;
+  --shoal-c6: #f59e0b;
+  --shoal-c7: #ef4444;
+  --shoal-c8: #ec4899;
+  --shoal-c9: #64748b;
+  --shoal-c10: #0ea5e9;
+  --shoal-c11: #84cc16;
+  --shoal-c12: #d946ef;
+  --shoal-c13: #f97316;
+  --shoal-c14: #e11d48;
+  --shoal-c15: #06b6d4;
+  --shoal-c16: #eab308;
+  --shoal-neg: #f59e0b;
+  --shoal-spicy: #ef4444;
+}
+.foryou-refresh.spinning .icon {
+  animation: shoal-spin 1s linear infinite;
+}
+@keyframes shoal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.foryou-start {
+  padding: 8px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.foryou-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 16px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}
+/* Nothing hidden on the left: no fade over the first chip. */
+.chip-scroller:not(.more-start) > .foryou-chips {
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.foryou-chips::-webkit-scrollbar {
+  display: none;
+}
+.foryou-chip {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--outline-color);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.foryou-chip:hover:not(.active) {
+  border-color: var(--outline-hover-color);
+  background: var(--bg-faded-color);
+}
+.foryou-chip.active {
+  background: var(--shoal-grad);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 10px
+    color-mix(in srgb, var(--shoal-accent) 35%, transparent);
+}
+.foryou-chip.tune {
+  color: var(--text-insignificant-color);
+  border-style: dashed;
+}
+.foryou-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 12px;
+  min-height: 18px;
+}
+.foryou-status > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foryou-status.busy {
+  color: var(--text-insignificant-color);
+}
+.foryou-status .shoal-mixbar.compact {
+  width: 72px;
+  flex-shrink: 0;
+}
+.foryou-progress {
+  display: inline-block;
+  flex: 0 0 60px !important;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--outline-color);
+  overflow: hidden;
+  position: relative;
+}
+.foryou-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--shoal-grad);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+.foryou-error {
+  color: var(--red-text-color);
+}
+.shoal-mixbar-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--outline-color);
+}
+.shoal-mixbar.compact .shoal-mixbar-bar {
+  height: 5px;
+  gap: 1px;
+}
+.shoal-mixbar-bar > span {
+  min-width: 3px;
+  transition: flex-grow 0.4s ease;
+}
+.shoal-mixbar-legend {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+/* spicy chips */
+.foryou-chip[data-first-spicy] {
+  margin-inline-start: 10px;
+  position: relative;
+}
+.foryou-chip[data-first-spicy]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -9px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--outline-stronger-color);
+}
+.foryou-chip.spicy:not(.active) {
+  border-color: color-mix(
+    in srgb,
+    var(--shoal-spicy) 35%,
+    var(--outline-color)
+  );
+}
+.foryou-chip.spicy.active {
+  background: linear-gradient(120deg, #f97316, #ef4444 55%, #db2777);
+  box-shadow: 0 2px 10px color-mix(in srgb, #ef4444 35%, transparent);
+}
+.foryou-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.foryou-row-label {
+  flex-shrink: 0;
+  width: 58px;
+  white-space: nowrap;
+  padding-inline-start: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-insignificant-color);
+}
+.foryou-row .foryou-chips {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 6px;
+}
+.foryou-chip.topic.active {
+  background: var(--text-color);
+  color: var(--bg-color);
+  box-shadow: none;
+}
+.foryou-chip .chip-dot {
+  font-size: 8px;
+  margin-inline-start: 3px;
+  color: var(--shoal-neg);
+  vertical-align: super;
+}
+.foryou-chip.active .chip-dot {
+  color: #fff;
+}
+.foryou-summary b {
+  font-weight: 600;
+}
+/* Chip rows that scroll with a mouse too */
+.chip-scroller {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.chip-scroller > .foryou-chips {
+  flex: 1;
+  min-width: 0;
+}
+.chip-scroll-btn {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--outline-color);
+  box-shadow: 0 2px 8px var(--drop-shadow-color);
+}
+.chip-scroll-btn.start {
+  inset-inline-start: 2px;
+}
+.chip-scroll-btn.end {
+  inset-inline-end: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip-scroll-btn {
+    display: inline-flex;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .chip-scroller:hover .chip-scroll-btn,
+  .chip-scroll-btn:focus-visible {
+    opacity: 1;
+  }
+}
+/* Mix bar legend: dot and text aligned, with room between them */
+.shoal-mixbar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+}
+.shoal-mixbar-legend li .dot {
+  flex-shrink: 0;
+  vertical-align: baseline;
+}
+.shoal-mixbar-legend li .insignificant {
+  margin-inline-start: -2px;
+}
+/* Full reload, next to the post count. */
+.foryou-status .foryou-refresh {
+  flex-shrink: 0;
+  padding: 4px;
+  margin-inline-start: -4px;
+  color: var(--text-insignificant-color);
+}
+.foryou-status .foryou-refresh:is(:hover, :focus-visible) {
+  color: var(--link-color);
+}
+.foryou-status .foryou-refresh[disabled] {
+  opacity: 1;
+}

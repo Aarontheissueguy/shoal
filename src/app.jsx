@@ -57,8 +57,12 @@ import Search from './pages/search';
 import StatusRoute from './pages/status-route';
 import Trending from './pages/trending';
 import Welcome from './pages/welcome';
+import GroupPage from './shoal/groups/group-page';
+import GroupsHome, { OldGroupsRoute } from './shoal/groups/groups-home';
+import PersonPage from './shoal/groups/person-page';
+import GroupPostPage from './shoal/groups/post-page';
 import useLateUnderlay from './shoal/utils/late-underlay';
-import { underlayLocation } from './shoal/utils/nav-trail';
+import { GROUP_POST_PATH, underlayLocation } from './shoal/utils/nav-trail';
 import {
   api,
   hasInstance,
@@ -671,6 +675,8 @@ function App() {
       <SecondaryRoutes />
       <Routes>
         <Route path="/:instance?/s/:id" element={<StatusRoute />} />
+        {/* Shoal: a group's post opens over the page too */}
+        <Route path={GROUP_POST_PATH} element={<GroupPostPage />} />
       </Routes>
       {isLoggedIn && <ComposeButton />}
       {isLoggedIn && <Shortcuts />}
@@ -758,7 +764,8 @@ function SecondaryRoutes() {
   const isModalPage = useMemo(() => {
     return (
       matchPath('/:instance/s/:id', location.pathname) ||
-      matchPath('/s/:id', location.pathname)
+      matchPath('/s/:id', location.pathname) ||
+      matchPath(GROUP_POST_PATH, location.pathname) // Shoal
     );
   }, [location.pathname, matchPath]);
 
@@ -923,6 +930,11 @@ function SecondaryRoutes() {
           </AuthRoute>
         }
       />
+      {/* Shoal */}
+      <Route path="/groups" element={<GroupsHome />} />
+      <Route path="/groups/u/:handle" element={<PersonPage />} />
+      <Route path="/groups/:handle" element={<GroupPage />} />
+      <Route path="/communities/*" element={<OldGroupsRoute />} />
       <Route path="/:instance?/t/:hashtag" element={<Hashtag />} />
       <Route path="/:instance?/a/:id">
         <Route index element={<AccountStatuses />} />

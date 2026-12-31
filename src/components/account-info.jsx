@@ -2,6 +2,7 @@ import './account-info.css';
 
 import { msg, plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
+import { isGroupAccount, normAcct } from '@shoal/engine';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import {
   useCallback,
@@ -14,6 +15,7 @@ import {
 import punycode from 'punycode/';
 import { useSnapshot } from 'valtio';
 
+import { groupPath } from '../shoal/groups/lemmy';
 import { api } from '../utils/api';
 import enhanceContent from '../utils/enhance-content';
 import { memFetchFamiliarFollowers } from '../utils/familiar-followers';
@@ -744,6 +746,20 @@ function AccountInfo({
                     <Icon icon="group" />{' '}
                     <Trans context="account type">Group</Trans>
                   </span>
+                )}
+                {/* Shoal: groups open on their own page (posts, comments, sorting) */}
+                {isGroupAccount({ group, url }) && !!acct && (
+                  <Link
+                    class="tag shoal-open-group"
+                    to={groupPath(
+                      normAcct(acct, accountInstance || currentInstance),
+                    )}
+                    onClick={() => {
+                      states.showAccount = false;
+                    }}
+                  >
+                    <Icon icon="group" /> <Trans>Open as group</Trans>
+                  </Link>
                 )}
                 {/* {roles?.map((role) => (
                   <span class="tag">
