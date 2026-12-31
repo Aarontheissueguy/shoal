@@ -136,7 +136,8 @@ export default function Modals() {
           />
         </Modal>
       )}
-      {isLoggedIn && !!snapStates.showSettings && (
+      {/* Shoal: guests can open Settings too (theme, text size, Lemmy and Loops servers). */}
+      {!!snapStates.showSettings && (
         <Modal
           onClose={() => {
             states.showSettings = false;

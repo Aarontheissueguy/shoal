@@ -63,7 +63,10 @@ function Settings({ onClose }) {
   const currentTextSize = store.local.get('textSize') || DEFAULT_TEXT_SIZE;
   const currentTimeFormat = store.local.get('timeFormat') || 'auto';
 
-  const [prefs, setPrefs] = useState(getPreferences());
+  // Shoal: guests have no account to read preferences of
+  const [prefs, setPrefs] = useState(
+    api().authenticated ? getPreferences() : {},
+  );
   const { masto, authenticated, instance } = api();
 
   // Get preferences every time Settings is opened
