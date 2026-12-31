@@ -124,7 +124,7 @@ export function CommentItem({
   openAll = false,
 }) {
   const { t } = useLingui();
-  const a = useActions(c.apId, { group: c.post?.community });
+  const a = useActions(c.apId);
   const [menu, setMenu] = useState(null); // how the ⋯ menu is placed, while it's open
   const { from, ...placement } = menu || {};
   const [translate, setTranslate] = useState(false);

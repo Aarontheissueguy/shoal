@@ -24,7 +24,6 @@ import { useSnapshot } from 'valtio';
 
 import MediaCarousel from '../shoal/components/media-carousel';
 import { QuickFollow } from '../shoal/components/quick-follow';
-import { withGroup } from '../shoal/utils/group-replies';
 import { api, getPreferences } from '../utils/api';
 import { getLangDetector } from '../utils/browser-translator';
 import { useEditHistory } from '../utils/edit-history-context';
@@ -815,17 +814,16 @@ function Status({
     if (!sameInstance || !authenticated) {
       return alert(unauthInteractionErrorMessage);
     }
-    const replyToStatus = withGroup(status, instance); // Shoal
     // syntheticEvent comes from MenuItem
     if (e?.shiftKey || e?.syntheticEvent?.shiftKey) {
       const newWin = openCompose({
-        replyToStatus,
+        replyToStatus: status,
         replyMode,
       });
       if (newWin) return;
     }
     showCompose({
-      replyToStatus,
+      replyToStatus: status,
       replyMode,
     });
   };

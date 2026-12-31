@@ -29,7 +29,6 @@ import useTitle from '../../utils/useTitle';
 import { FeedRow, StatusLine, TopicRow } from '../components/view-bar';
 import { reloadJoined } from '../groups/joined-groups';
 import { resetCaches as resetLemmyCaches } from '../groups/lemmy';
-import { rememberGroup } from '../utils/group-replies';
 import { isLite } from '../utils/lite-mode';
 import { recentOwnPosts } from '../utils/own-posts';
 import { errorText, timeAgo } from '../utils/utils';
@@ -493,7 +492,6 @@ function ForYou(props) {
         // so the engine's pool stays plain data that can be saved.
         const status = JSON.parse(JSON.stringify(original));
         saveStatus(status, instance);
-        rememberGroup(status.uri, r.candidate.group);
         value.push({
           ...status,
           _fy: {

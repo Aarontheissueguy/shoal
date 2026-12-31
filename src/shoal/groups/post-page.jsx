@@ -50,10 +50,7 @@ const OPEN_ALL_LIMIT = 10;
 /** The post itself, laid out like the main post of a Mastodon thread. */
 function HeroPost({ post }) {
   const [translate, setTranslate] = useState(false);
-  const a = useActions(post.apId, {
-    ask: true,
-    group: post.community.handle,
-  });
+  const a = useActions(post.apId, { ask: true });
   const author = asAccount(post.author);
   const openAuthor = (e) => {
     e.preventDefault();
