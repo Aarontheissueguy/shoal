@@ -57,6 +57,8 @@ import Search from './pages/search';
 import StatusRoute from './pages/status-route';
 import Trending from './pages/trending';
 import Welcome from './pages/welcome';
+import useLateUnderlay from './shoal/utils/late-underlay';
+import { underlayLocation } from './shoal/utils/nav-trail';
 import {
   api,
   hasInstance,
@@ -745,7 +747,7 @@ function AuthRoute({ children }) {
 }
 
 function getPrevLocation() {
-  return states.prevLocation || null;
+  return underlayLocation(); // Shoal: from the history, so it's also right after Back
 }
 function SecondaryRoutes() {
   // const snapStates = useSnapshot(states);
@@ -788,6 +790,9 @@ function SecondaryRoutes() {
     backgroundLocation: backgroundLocation.current,
     location,
   });
+
+  // Shoal: on phones, an opened post first
+  if (useLateUnderlay(location, backgroundLocation.current)) return null;
 
   return (
     <Routes location={backgroundLocation.current || location}>

@@ -4,7 +4,6 @@ import { memo } from 'preact/compat';
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -14,6 +13,7 @@ import { InView } from 'react-intersection-observer';
 import { useDebouncedCallback } from 'use-debounce';
 import { useSnapshot } from 'valtio';
 
+import BackOrHome from '../shoal/components/back-or-home';
 import FilterContext from '../utils/filter-context';
 import { filteredItems, isFiltered } from '../utils/filters';
 import isRTL from '../utils/is-rtl';
@@ -38,7 +38,6 @@ import MediaPost from './media-post';
 import NavMenu from './nav-menu';
 import Status from './status';
 import ThreadBadge from './thread-badge';
-import Tooltip from './tooltip';
 
 const scrollIntoViewOptions = {
   block: 'start',
@@ -246,9 +245,7 @@ function Timeline({
   showReplyParent,
   clearWhenRefresh,
 }) {
-  const { t } = useLingui();
   const snapStates = useSnapshot(states);
-  const homeTooltipId = useId();
   const autoHideBars = snapStates.settings.autoHideBars;
   const [items, setItems] = useState([]);
   const [uiState, setUIState] = useState('start');
@@ -562,18 +559,8 @@ function Timeline({
                 {headerStart !== null && headerStart !== undefined ? (
                   headerStart
                 ) : (
-                  <>
-                    <Link
-                      to="/"
-                      class="button plain4 home-button"
-                      aria-label={t`Home`}
-                      interestfor={homeTooltipId}
-                      aria-describedby={homeTooltipId}
-                    >
-                      <Icon icon="home" size="l" />
-                    </Link>
-                    <Tooltip id={homeTooltipId}>{t`Home`}</Tooltip>
-                  </>
+                  // Shoal: Back when you came from somewhere, else Home
+                  <BackOrHome />
                 )}
               </div>
               {title && (titleComponent ? titleComponent : <h1>{title}</h1>)}

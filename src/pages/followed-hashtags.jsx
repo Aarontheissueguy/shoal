@@ -5,6 +5,7 @@ import Icon from '../components/icon';
 import Link from '../components/link';
 import Loader from '../components/loader';
 import NavMenu from '../components/nav-menu';
+import BackOrHome from '../shoal/components/back-or-home';
 import { api } from '../utils/api';
 import { fetchFollowedTags } from '../utils/followed-tags';
 import useTitle from '../utils/useTitle';
@@ -37,9 +38,8 @@ function FollowedHashtags() {
           <div class="header-grid">
             <div class="header-side">
               <NavMenu />
-              <Link to="/" class="button plain4">
-                <Icon icon="home" size="l" alt={t`Home`} />
-              </Link>
+              {/* Shoal: Back when you came from somewhere, else Home */}
+              <BackOrHome />
             </div>
             <h1>
               <Trans>Followed Hashtags</Trans>

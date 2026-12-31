@@ -5,12 +5,12 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks';
 
 import Icon from '../components/icon';
-import Link from '../components/link';
 import Loader from '../components/loader';
 import MenuConfirm from '../components/menu-confirm';
 import Modal from '../components/modal';
 import NavMenu from '../components/nav-menu';
 import RelativeTime from '../components/relative-time';
+import BackOrHome from '../shoal/components/back-or-home';
 import { api } from '../utils/api';
 import i18nDuration from '../utils/i18n-duration';
 import resolveValue from '../utils/resolve-value';
@@ -91,9 +91,8 @@ function Filters() {
           <div class="header-grid">
             <div class="header-side">
               <NavMenu />
-              <Link to="/" class="button plain4">
-                <Icon icon="home" size="l" alt={t`Home`} />
-              </Link>
+              {/* Shoal: Back when you came from somewhere, else Home */}
+              <BackOrHome />
             </div>
             <h1>
               <Trans>Filters</Trans>

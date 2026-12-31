@@ -6,7 +6,6 @@ import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { useSnapshot } from 'valtio';
 
 import Icon from '../components/icon';
-import Link from '../components/link';
 import Loader from '../components/loader';
 import MenuConfirm from '../components/menu-confirm';
 import Menu2 from '../components/menu2';
@@ -17,6 +16,7 @@ import ScheduledAtField, {
   getLocalTimezoneName,
 } from '../components/ScheduledAtField';
 import Status from '../components/status';
+import BackOrHome from '../shoal/components/back-or-home';
 import { api } from '../utils/api';
 import niceDateTime from '../utils/nice-date-time';
 import showToast from '../utils/show-toast';
@@ -70,9 +70,8 @@ export default function ScheduledPosts() {
           <div class="header-grid">
             <div class="header-side">
               <NavMenu />
-              <Link to="/" class="button plain4">
-                <Icon icon="home" size="l" alt={t`Home`} />
-              </Link>
+              {/* Shoal: Back when you came from somewhere, else Home */}
+              <BackOrHome />
             </div>
             <h1>
               <Trans>Scheduled Posts</Trans>

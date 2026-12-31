@@ -10,6 +10,7 @@ import ListExclusiveBadge from '../components/list-exclusive-badge';
 import Loader from '../components/loader';
 import Modal from '../components/modal';
 import NavMenu from '../components/nav-menu';
+import BackOrHome from '../shoal/components/back-or-home';
 import { fetchLists } from '../utils/lists';
 import { supportsVersion } from '../utils/supports';
 import useTitle from '../utils/useTitle';
@@ -48,9 +49,8 @@ function Lists() {
           <div class="header-grid">
             <div class="header-side">
               <NavMenu />
-              <Link to="/" class="button plain4">
-                <Icon icon="home" size="l" />
-              </Link>
+              {/* Shoal: Back when you came from somewhere, else Home */}
+              <BackOrHome />
             </div>
             <h1>
               {customFeedsTerminology ? (

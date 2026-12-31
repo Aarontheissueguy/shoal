@@ -1,10 +1,9 @@
 import './timeline2.css';
 
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,6 +11,7 @@ import {
 import { useDebouncedCallback, useThrottledCallback } from 'use-debounce';
 import { subscribe, useSnapshot } from 'valtio';
 
+import BackOrHome from '../shoal/components/back-or-home';
 import { api } from '../utils/api';
 import FilterContext from '../utils/filter-context';
 import setRef from '../utils/set-ref';
@@ -27,7 +27,6 @@ import usePageVisibility from '../utils/usePageVisibility';
 import useScrollFn from '../utils/useScrollFn';
 
 import Icon from './icon';
-import Link from './link';
 import Loader from './loader';
 import NavMenu from './nav-menu';
 import Status from './status';
@@ -37,7 +36,6 @@ import {
   useKHotkeys,
   useOHotkeys,
 } from './timeline';
-import Tooltip from './tooltip';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
@@ -100,9 +98,7 @@ function Timeline2({
   dedupeBoosts: shouldDedupeBoosts,
   // clearWhenRefresh,
 }) {
-  const { t } = useLingui();
   const snapStates = useSnapshot(states);
-  const homeTooltipId = useId();
   const autoHideBars = snapStates.settings.autoHideBars;
   const { masto } = api({ instance });
 
@@ -619,18 +615,8 @@ function Timeline2({
                 {headerStart !== null && headerStart !== undefined ? (
                   headerStart
                 ) : (
-                  <>
-                    <Link
-                      to="/"
-                      class="button plain4 home-button"
-                      aria-label={t`Home`}
-                      interestfor={homeTooltipId}
-                      aria-describedby={homeTooltipId}
-                    >
-                      <Icon icon="home" size="l" />
-                    </Link>
-                    <Tooltip id={homeTooltipId}>{t`Home`}</Tooltip>
-                  </>
+                  // Shoal: Back when you came from somewhere, else Home
+                  <BackOrHome />
                 )}
               </div>
               {title && (titleComponent ? titleComponent : <h1>{title}</h1>)}

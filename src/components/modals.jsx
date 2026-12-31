@@ -213,6 +213,10 @@ export default function Modals() {
               states.showMediaModal = false;
             }
           }}
+          // Shoal: so Back closes it (see modal.jsx)
+          onClose={() => {
+            states.showMediaModal = false;
+          }}
         >
           <MediaModal
             mediaAttachments={snapStates.showMediaModal.mediaAttachments}

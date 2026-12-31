@@ -18,7 +18,7 @@ import {
 import punycode from 'punycode/';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { InView } from 'react-intersection-observer';
-import { matchPath, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useSnapshot } from 'valtio';
 
 import Avatar from '../components/avatar';
@@ -34,6 +34,13 @@ import NameText from '../components/name-text';
 import RelativeTime from '../components/relative-time';
 import Status from '../components/status';
 import Tooltip from '../components/tooltip';
+import keepPages from '../shoal/utils/kept-pages';
+import {
+  closePost,
+  onCloseClick,
+  previousPath,
+  underlayPath,
+} from '../shoal/utils/nav-trail';
 import { api } from '../utils/api';
 import {
   EditHistoryProvider,
@@ -64,6 +71,10 @@ const MAX_WEIGHT = 5;
 let cachedRepliesToggle = {};
 let cachedStatusesMap = {};
 let scrollPositions = {};
+// Shoal: threads you may come Back to (see kept-pages.js)
+const keptThreads = keepPages((sKey) =>
+  resetScrollPosition(sKey.split('/').pop()),
+);
 function resetScrollPosition(id) {
   delete cachedStatusesMap[id];
   delete scrollPositions[id];
@@ -81,7 +92,7 @@ const scrollIntoViewOptions = {
 const STATUSES_SELECTOR =
   '.status-link:not(details:not([open]) > summary ~ *, details:not([open]) > summary ~ * *), .status-focus:not(details:not([open]) > summary ~ *, details:not([open]) > summary ~ * *)';
 
-const STATUS_URL_REGEX = /\/s\//i;
+const STATUS_URL_REGEX = /\/s\/|\/post\//i; // Shoal: /post/ for groups' posts
 
 import { ThreadCountContext } from '../utils/thread-count-context';
 
@@ -137,17 +148,7 @@ function StatusPage(params) {
     };
   }, [heroStatus?.url]);
 
-  const closeLink = useMemo(() => {
-    const { prevLocation } = states;
-    const pathname =
-      (prevLocation?.pathname || '') + (prevLocation?.search || '');
-    const matchStatusPath =
-      matchPath('/:instance/s/:id', pathname) || matchPath('/s/:id', pathname);
-    if (!pathname || matchStatusPath) {
-      return '/';
-    }
-    return pathname;
-  }, []);
+  const closeLink = underlayPath(); // Shoal: see nav-trail.js
 
   useEffect(() => {
     if (!heroStatus && showMedia) {
@@ -159,7 +160,7 @@ function StatusPage(params) {
         } catch (err) {
           console.error(err);
           alert(t`Unable to load post.`);
-          location.hash = closeLink;
+          closePost(); // Shoal
         }
       })();
     }
@@ -178,18 +179,25 @@ function StatusPage(params) {
       postViewState: postViewState(),
       showMediaOnly,
     });
-    if (postViewState() === 'small' && snapStates.prevLocation) {
+    // Shoal: back, if this post without its media (or, on phones, any page) is behind you
+    const before = previousPath();
+    if (
+      before &&
+      (postViewState() === 'small' ||
+        (!showMediaOnly &&
+          before.split('?')[0] === location.hash.slice(1).split('?')[0]))
+    ) {
       history.back();
     } else {
       if (showMediaOnly) {
-        location.hash = closeLink;
+        closePost();
       } else {
         searchParams.delete('media');
         searchParams.delete('mediaStatusID');
         setSearchParams(searchParams);
       }
     }
-  }, [showMediaOnly, closeLink, snapStates.prevLocation]);
+  }, [showMediaOnly, closeLink]);
   const handleMediaClose = useCallback(
     (e, currentIndex, mediaAttachments, carouselRef) => {
       if (postViewState() === 'large' && !showMediaOnly) {
@@ -291,7 +299,8 @@ function StatusPage(params) {
           </div>
         )
       ) : (
-        <Link to={closeLink} />
+        // Shoal: closing a post goes back (nav-trail.js)
+        <Link to={closeLink} onClick={onCloseClick} />
       )}
       {!showMediaOnly && (
         <EditHistoryProvider statusID={id}>
@@ -354,11 +363,18 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
   } = api();
   const sameInstance = instance === currentInstance;
   const snapStates = useSnapshot(states);
-  const [statuses, setStatuses] = useState([]);
+  // Shoal: opened anew, a thread starts fresh; after Back it is still there
+  const sKey = statusKey(id, instance);
+  const keptThread = useMemo(() => {
+    const kept = keptThreads.get(sKey);
+    if (!kept) keptThreads.drop(sKey);
+    return kept;
+  }, [sKey]);
+  const [statuses, setStatuses] = useState(keptThread?.statuses || []);
   const [uiState, setUIState] = useState('default');
   const heroStatusRef = useRef();
-  const sKey = statusKey(id, instance);
-  const totalDescendants = useRef(0);
+  // Shoal: known at once after Back, so long threads keep their folded replies folded
+  const totalDescendants = useRef(keptThread?.context.descendants.length || 0);
 
   const scrollableRef = useRef();
   const { visible: showRevealAll, revealAll } = useRevealAll(scrollableRef);
@@ -426,7 +442,9 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
 
   const scrollOffsets = useRef();
   const lastInitContextTS = useRef();
-  const [threadsCount, setThreadsCount] = useState(0);
+  const [threadsCount, setThreadsCount] = useState(
+    keptThread?.threadsCount || 0,
+  );
   const fullContext = useRef(null);
   const restructureContext = () => {
     console.log({ fullContext: fullContext.current });
@@ -626,6 +644,23 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
 
   const initContext = ({ reloadHero } = {}) => {
     console.debug('initContext', id);
+    // Shoal: nothing to load after Back. The refresh button still shows by its age.
+    if (keptThread && !reloadHero) {
+      const { context, heroStatus } = keptThread;
+      [...context.ancestors, heroStatus, ...context.descendants].forEach(
+        (s) => {
+          if (!s.ghost && !states.statuses[statusKey(s.id, instance)])
+            saveStatus(s, instance, { skipThreading: true });
+        },
+      );
+      fullContext.current = { ...context, heroStatus };
+      setStatuses(keptThread.statuses);
+      setThreadsCount(keptThread.threadsCount);
+      setLimit(keptThread.limit);
+      setUIState('default');
+      lastInitContextTS.current = keptThread.at;
+      return;
+    }
     setUIState('loading');
     let heroTimer;
 
@@ -715,6 +750,15 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
 
         setStatuses(allStatuses);
         cachedStatusesMap[id] = allStatuses;
+        // Shoal
+        keptThreads.keep(sKey, {
+          context,
+          heroStatus,
+          statuses: allStatuses,
+          threadsCount:
+            threadsCount > 0 && threadsCount < 100 ? threadsCount + 1 : 0,
+          limit: Math.max(limit, heroLimit + 1),
+        });
 
         // Let's threadify this one
         // Note that all non-hero statuses will trigger saveStatus which will threadify them too
@@ -820,11 +864,8 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
 
   useEffect(() => {
     return () => {
-      // RESET
-      scrollPositions = {};
+      // RESET (Shoal: not the threads themselves, you may come back to them)
       states.reloadStatusPage = 0;
-      cachedStatusesMap = {};
-      cachedRepliesToggle = {};
       statusWeightCache.clear();
     };
   }, []);
@@ -873,7 +914,8 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
     return postInstance === instance;
   }, [postInstance, instance]);
 
-  const [limit, setLimit] = useState(LIMIT);
+  const [limit, setLimit] = useState(keptThread?.limit || LIMIT);
+  useEffect(() => keptThreads.update(sKey, { limit }), [limit]); // Shoal
   const showMore = useMemo(() => {
     // return number of statuses to show
     return statuses.length - limit;
@@ -893,7 +935,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
   useHotkeys(
     'esc',
     () => {
-      location.hash = closeLink;
+      closePost(); // Shoal: go back, don't add an entry
     },
     {
       // If media is open, esc to close media first
@@ -910,7 +952,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
   useHotkeys(
     'backspace',
     () => {
-      location.hash = closeLink;
+      closePost(); // Shoal: go back, don't add an entry
     },
     {
       useKey: true,
@@ -1755,7 +1797,12 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
                   <span>{t`View Edit History Snapshots`}</span>
                 </MenuItem>
               </Menu2>
-              <Link class="button plain4 deck-close" to={closeLink}>
+              {/* Shoal: closing a post goes back (nav-trail.js) */}
+              <Link
+                class="button plain4 deck-close"
+                to={closeLink}
+                onClick={onCloseClick}
+              >
                 <Icon icon="x" size="xl" alt={t`Close`} />
               </Link>
             </div>

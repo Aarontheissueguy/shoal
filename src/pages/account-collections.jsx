@@ -13,6 +13,7 @@ import Link from '../components/link';
 import Loader from '../components/loader';
 import Modal from '../components/modal';
 import NavMenu from '../components/nav-menu';
+import BackOrHome from '../shoal/components/back-or-home';
 import { api } from '../utils/api';
 import { COLLECTIONS_LIMIT } from '../utils/collections';
 import { memFetchAccount } from '../utils/resolve-account';
@@ -134,11 +135,8 @@ function AccountCollections() {
           <div class="header-grid">
             <div class="header-side">
               <NavMenu />
-              {isSelf && (
-                <Link to="/" class="button plain4">
-                  <Icon icon="home" size="l" alt={t`Home`} />
-                </Link>
-              )}
+              {/* Shoal: Back when you came from somewhere, else Home */}
+              <BackOrHome />
             </div>
             {!!account && !isSelf ? (
               <h1 class="header-double-lines">
