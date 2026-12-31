@@ -507,6 +507,10 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
       (s) => s.ghost || s.account.id === heroStatus.account.id,
     );
     const nestedDescendants = [];
+    // Shoal: this can run more than once for the same posts (coming Back, edit history)
+    descendants.forEach((status) => {
+      status.__replies = undefined;
+    });
     descendants.forEach((status) => {
       saveStatus(status, instance, {
         // skipThreading: true,
