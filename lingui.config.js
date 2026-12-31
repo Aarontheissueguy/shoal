@@ -12,7 +12,7 @@ const config = {
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}',
-      include: ['src'],
+      include: ['src', 'engine/src'], // Shoal: the engine's texts too
     },
   ],
   // compileNamespace: 'es',

@@ -1,0 +1,8 @@
+{
+  "name": "@shoal/engine",
+  "private": true,
+  "description": "The For You ranking engine",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts"
+}

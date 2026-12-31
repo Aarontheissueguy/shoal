@@ -101,6 +101,12 @@ export default defineConfig(({ command }) => {
       __COMMIT_TIME__: JSON.stringify(commitTime),
       __FAKE_COMMIT_HASH__: fakeCommitHash,
     },
+    // Shoal: the ranking engine is plain TypeScript, without a build step of its own.
+    resolve: {
+      alias: {
+        '@shoal/engine': resolve(import.meta.dirname, './engine/src/index.ts'),
+      },
+    },
     server: {
       host: true,
       watch: {
