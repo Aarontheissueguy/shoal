@@ -1,258 +1,151 @@
 import './welcome.css';
 
-import { Trans, useLingui } from '@lingui/react/macro';
+// Shoal: the landing page for people who aren't logged in. What Shoal is, how it works,
+// how it was made, and the way in.
+import { Trans } from '@lingui/react/macro';
 
-import boostsCarouselUrl from '../assets/features/boosts-carousel.jpg';
-import catchupUrl from '../assets/features/catch-up.png';
-import multiColumnUrl from '../assets/features/multi-column.jpg';
-import multiHashtagTimelineUrl from '../assets/features/multi-hashtag-timeline.jpg';
-import nestedCommentsThreadUrl from '../assets/features/nested-comments-thread.jpg';
-import logoText from '../assets/logo-text-2.svg';
 import logo from '../assets/logo.svg';
-import homeMobileDark from '../assets/screenshots/home-mobile-dark@2x.png';
-import homeMobileLight from '../assets/screenshots/home-mobile-light@2x.png';
-import homeTabletDark from '../assets/screenshots/home-tablet-dark@2x.png';
-import homeTabletLight from '../assets/screenshots/home-tablet-light@2x.png';
 
-import LangSelector from '../components/lang-selector';
 import Link from '../components/link';
 import states from '../utils/states';
 import useTitle from '../utils/useTitle';
 
 const {
   PHANPY_DEFAULT_INSTANCE: DEFAULT_INSTANCE,
-  PHANPY_WEBSITE: WEBSITE,
   PHANPY_PRIVACY_POLICY_URL: PRIVACY_POLICY_URL,
-  PHANPY_DEFAULT_INSTANCE_REGISTRATION_URL: DEFAULT_INSTANCE_REGISTRATION_URL,
 } = import.meta.env;
-const appSite = WEBSITE
-  ? WEBSITE.replace(/https?:\/\//g, '').replace(/\/$/, '')
-  : null;
-const sameSite = WEBSITE
-  ? WEBSITE.toLowerCase().includes(location.hostname)
-  : false;
+
 const appVersion = __COMMIT_TIME__
-  ? `${__COMMIT_TIME__.slice(0, 10).replace(/-/g, '.')}${
-      __COMMIT_HASH__ ? `.${__COMMIT_HASH__}` : ''
-    }`
+  ? `${__COMMIT_TIME__.slice(0, 10).replace(/-/g, '.')}${__COMMIT_HASH__ ? `.${__COMMIT_HASH__}` : ''}`
   : null;
 
 function Welcome() {
-  const { t } = useLingui();
   useTitle(null, ['/', '/welcome']);
   return (
     <main id="welcome">
-      <div class="hero-container">
-        <div class="hero-content">
-          <h1>
-            <img src={logo} alt="" width="100" height="100" />
-            <img src={logoText} alt="Phanpy" width="180" height="52" />
-          </h1>
-          <p class="desc">
-            <Trans>A minimalistic opinionated Mastodon web client.</Trans>
-          </p>
-          <p>
-            <Link
-              to={
-                DEFAULT_INSTANCE
-                  ? `/login?instance=${DEFAULT_INSTANCE}&submit=1`
-                  : '/login'
-              }
-              class="button plain6"
-            >
-              {DEFAULT_INSTANCE ? t`Log in` : t`Log in with Mastodon`}
-            </Link>
-          </p>
-          {DEFAULT_INSTANCE && DEFAULT_INSTANCE_REGISTRATION_URL && (
-            <p>
-              <a href={DEFAULT_INSTANCE_REGISTRATION_URL} class="button plain5">
-                <Trans>Sign up</Trans>
-              </a>
-            </p>
-          )}
-          {!DEFAULT_INSTANCE && (
-            <p class="insignificant">
-              <small>
-                <Trans>
-                  Connect your existing Mastodon/Fediverse account.
-                  <br />
-                  Your credentials are not stored on this server.
-                </Trans>
-              </small>
-            </p>
-          )}
+      <section class="sw-hero">
+        <img src={logo} alt="" width="72" height="72" />
+        <h1 class="shoal-wordmark">
+          <Trans>Shoal</Trans>
+        </h1>
+        <p class="sw-tagline">
+          <Trans>A Mastodon app with a feed you control.</Trans>
+        </p>
+        <div class="sw-actions">
+          <Link
+            to={
+              DEFAULT_INSTANCE
+                ? `/login?instance=${DEFAULT_INSTANCE}&submit=1`
+                : '/login'
+            }
+            class="button"
+          >
+            <Trans>Log in with Mastodon</Trans>
+          </Link>
+          <Link to="/mastodon.social/foryou" class="button plain5">
+            <Trans>Look around without an account</Trans>
+          </Link>
         </div>
-      </div>
-      <div id="device-showcase">
-        <div class="device mobile">
-          <div class="device-frame">
-            <picture>
-              <source
-                srcSet={homeMobileDark}
-                media="(prefers-color-scheme: dark)"
-              />
-              <img
-                src={homeMobileLight}
-                alt={t`Screenshot of Phanpy home timeline on mobile device`}
-                width="375"
-                height="812"
-                loading="lazy"
-              />
-            </picture>
-          </div>
-        </div>
-        <div class="device tablet">
-          <div class="device-frame">
-            <picture>
-              <source
-                srcSet={homeTabletDark}
-                media="(prefers-color-scheme: dark)"
-              />
-              <img
-                src={homeTabletLight}
-                alt={t`Screenshot of Phanpy home timeline on tablet device`}
-                width="768"
-                height="1024"
-                loading="lazy"
-              />
-            </picture>
-          </div>
-        </div>
-      </div>
-      <div id="why-container">
-        <div class="sections">
-          <section>
-            <img
-              src={boostsCarouselUrl}
-              alt={t`Screenshot of Boosts Carousel`}
-              width="400"
-              height="303"
-              loading="lazy"
-            />
-            <div>
-              <h4>
-                <Trans>Boosts Carousel</Trans>
-              </h4>
-              <p>
-                <Trans>
-                  Visually separate original posts and re-shared posts (boosted
-                  posts).
-                </Trans>
-              </p>
-            </div>
-          </section>
-          <section>
-            <img
-              src={catchupUrl}
-              alt={t`Screenshot of Catch-up`}
-              width="600"
-              height="450"
-              loading="lazy"
-            />
-            <div>
-              <h4>
-                <Trans>Catch-up</Trans>
-              </h4>
-              <p>
-                <Trans>
-                  A separate timeline for followings. Email-inspired interface
-                  to sort and filter posts.
-                </Trans>
-              </p>
-            </div>
-          </section>
-          <section>
-            <img
-              src={nestedCommentsThreadUrl}
-              alt={t`Screenshot of nested comments thread`}
-              width="400"
-              height="474"
-              loading="lazy"
-            />
-            <div>
-              <h4>
-                <Trans>Nested comments thread</Trans>
-              </h4>
-              <p>
-                <Trans>
-                  Effortlessly follow conversations. Semi-collapsible replies.
-                </Trans>
-              </p>
-            </div>
-          </section>
-          <section>
-            <img
-              src={multiColumnUrl}
-              alt={t`Screenshot of multi-column UI`}
-              width="400"
-              height="209"
-              loading="lazy"
-            />
-            <div>
-              <h4>
-                <Trans>Single or multi-column</Trans>
-              </h4>
-              <p>
-                <Trans>
-                  By default, single column for zen-mode seekers. Configurable
-                  multi-column for power users.
-                </Trans>
-              </p>
-            </div>
-          </section>
-          <section>
-            <img
-              src={multiHashtagTimelineUrl}
-              alt={t`Screenshot of multi-hashtag timeline with a form to add more hashtags`}
-              width="400"
-              height="196"
-              loading="lazy"
-            />
-            <div>
-              <h4>
-                <Trans>Multi-hashtag timeline</Trans>
-              </h4>
-              <p>
-                <Trans>Up to 5 hashtags combined into a single timeline.</Trans>
-              </p>
-            </div>
-          </section>
-        </div>
-      </div>
-      <footer>
-        {(appSite || appVersion) && (
-          <p class="app-site-version">
-            <small>
-              {sameSite ? appSite : ''} {appVersion}
-            </small>
-          </p>
-        )}
+        <button
+          type="button"
+          class="plain"
+          onClick={() => {
+            states.showIntro = true;
+          }}
+        >
+          <Trans>Take the quick tour</Trans>
+        </button>
+        <p class="sw-note">
+          <Trans>Works with your existing Mastodon or fediverse account.</Trans>
+        </p>
+      </section>
+
+      <section class="sw-block">
+        <h2>
+          <Trans>What it is</Trans>
+        </h2>
         <p>
           <Trans>
-            <a href="https://github.com/cheeaun/phanpy" target="_blank">
-              Built
-            </a>{' '}
-            by{' '}
-            <a
-              href="https://mastodon.social/@cheeaun"
-              target="_blank"
-              onClick={(e) => {
-                e.preventDefault();
-                states.showAccount = 'cheeaun@mastodon.social';
-              }}
-            >
-              @cheeaun
-            </a>
-            .{' '}
-            <a href={PRIVACY_POLICY_URL} target="_blank">
-              Privacy Policy
-            </a>
-            .
+            Shoal is an app for Mastodon and the wider fediverse. Next to your
+            normal timeline it has a <b>For You</b> feed: the posts most worth
+            your time, from people you follow and from beyond, ranked in a way
+            you can see and change. It also brings in <b>groups</b>, the
+            Reddit-style forums of Lemmy and PieFed, so you can read and join
+            them from the same app.
           </Trans>
         </p>
-        <div>
-          <LangSelector />
-        </div>
+      </section>
+
+      <section class="sw-block">
+        <h2>
+          <Trans>How it works</Trans>
+        </h2>
+        <ol class="sw-steps">
+          <li>
+            <Trans>
+              <b>It gathers posts</b> from your timeline, people you talk to,
+              what’s trending, topics you pick and groups you join.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <b>It ranks them on your device</b> using signals like “someone
+              you talk to” or “lively conversation”. Every post says why it’s
+              there, and every signal has a slider.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <b>Your data stays with you.</b> There is no Shoal server and no
+              tracking. The app talks to your own Mastodon server and reads
+              public posts from others, nothing else.
+            </Trans>
+          </li>
+        </ol>
+        <p class="insignificant">
+          <Trans>
+            Pick a feed to change the mood (Chronological+, Balanced, Friends,
+            Discover…), or open its settings and tune it yourself. Your regular
+            chronological timeline is always there too.
+          </Trans>
+        </p>
+      </section>
+
+      <section class="sw-block">
+        <h2>
+          <Trans>How it was made</Trans>
+        </h2>
+        <p>
+          <Trans>
+            Shoal is a personal project. It is built on{' '}
+            <a
+              href="https://github.com/cheeaun/phanpy"
+              target="_blank"
+              rel="noopener"
+            >
+              Phanpy
+            </a>
+            , the open-source Mastodon app by Chee Aun, which provides the
+            timelines, posting and the rest of the client. The For You feed, its
+            ranking engine, groups and this page were written together with{' '}
+            <b>Claude Code</b>, Anthropic’s AI coding assistant: a person
+            deciding what to build and testing it day to day, the AI writing and
+            checking most of the code.
+          </Trans>
+        </p>
+      </section>
+
+      <footer class="sw-footer">
+        {appVersion && (
+          <span>
+            <Trans>Version {appVersion}</Trans>
+          </span>
+        )}
+        {PRIVACY_POLICY_URL && (
+          <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener">
+            <Trans>Privacy policy</Trans>
+          </a>
+        )}
       </footer>
     </main>
   );

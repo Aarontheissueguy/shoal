@@ -1094,6 +1094,19 @@ function Settings({ onClose }) {
               </Trans>
             </div>
           </div>
+          {/* Shoal */}
+          <p>
+            <button
+              type="button"
+              class="light"
+              onClick={() => {
+                onClose?.();
+                states.showIntro = true;
+              }}
+            >
+              <Trans>Take the Shoal tour</Trans>
+            </button>
+          </p>
           <p>
             <a
               href="https://github.com/sponsors/cheeaun"

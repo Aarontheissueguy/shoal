@@ -503,6 +503,7 @@ function App() {
 
           setIsLoggedIn(true);
           setUIState('default');
+          states.showIntro = true; // Shoal: the tour, after every sign-in
 
           // Redirect after successful login
           const redirectPath = store.session.get('loginRedirect');

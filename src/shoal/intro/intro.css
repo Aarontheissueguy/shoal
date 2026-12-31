@@ -1,0 +1,311 @@
+/* Shoal: the introduction (intro.jsx). Colours come from the theme. */
+#intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-color);
+  color: var(--text-color);
+  outline: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+
+  .in-close {
+    position: absolute;
+    z-index: 1;
+    top: calc(env(safe-area-inset-top) + 8px);
+    inset-inline-end: calc(env(safe-area-inset-right) + 8px);
+    padding: 12px;
+  }
+
+  .in-pages {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+
+    > section {
+      flex: 0 0 100%;
+      display: flex;
+      overflow-y: auto;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  }
+  /* Centred, but scrollable from the top on small screens */
+  .in-page {
+    margin: auto;
+    width: 100%;
+    max-width: 30em;
+    padding: 56px 24px 16px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: pretty;
+
+    h2 {
+      margin: 24px 0 8px;
+      font-size: 1.6em;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0 0 12px;
+    }
+    .move-groups {
+      margin: 0 0 12px;
+    }
+    .in-facts {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      text-align: start;
+
+      li {
+        margin: 0 0 10px;
+      }
+      .icon {
+        vertical-align: -0.15em;
+      }
+    }
+    .in-votes {
+      max-width: 19em;
+      margin-inline: auto;
+    }
+    .in-votes-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 32em;
+    margin: 0 auto;
+    padding: 12px 24px 20px;
+
+    > button {
+      min-width: 5.5em;
+    }
+  }
+  .in-dots {
+    display: flex;
+
+    button {
+      padding: 8px 5px;
+      background: none;
+
+      &::before {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 8px;
+        background: var(--outline-color);
+        transition:
+          width 0.2s,
+          background 0.2s;
+      }
+      &.on::before {
+        width: 22px;
+        background: var(--shoal-accent);
+      }
+    }
+  }
+  .in-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  /* --- pictures --- */
+  .in-line {
+    display: block;
+    height: 7px;
+    margin: 5px 0;
+    border-radius: 7px;
+    background: var(--outline-color);
+  }
+  .in-card {
+    width: 100%;
+    max-width: 21em;
+    margin: 0 auto;
+    padding: 12px;
+    border: 1px solid var(--outline-color);
+    border-radius: 16px;
+    background: var(--bg-faded-color);
+    font-size: 13px;
+    text-align: start;
+
+    &.accent {
+      border-color: var(--shoal-accent);
+      background: var(--shoal-grad-soft);
+    }
+    > b {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    > small {
+      display: block;
+      margin-top: 8px;
+      text-align: center;
+      color: var(--text-insignificant-color);
+    }
+  }
+  .in-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+
+    b {
+      min-width: 3.2em;
+    }
+    span {
+      padding: 4px 10px;
+      border: 1px solid var(--outline-color);
+      border-radius: 99px;
+      background: var(--bg-color);
+    }
+    .on {
+      border-color: transparent;
+      background: var(--shoal-grad);
+      color: #fff;
+    }
+  }
+  .in-welcome .in-chips {
+    justify-content: center;
+    margin: 20px 0 0;
+    font-size: 13px;
+  }
+  .in-post {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-color);
+
+    small {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+      color: var(--text-insignificant-color);
+
+      .icon {
+        color: var(--shoal-accent);
+      }
+    }
+  }
+  .in-post-row {
+    display: flex;
+    gap: 10px;
+
+    > div {
+      flex: 1;
+    }
+  }
+  .in-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--shoal-grad);
+    opacity: 0.6;
+  }
+  .in-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 24em;
+    margin: 0 auto;
+  }
+  .in-phone {
+    position: relative;
+    width: 150px;
+    height: 236px;
+    margin: 0 auto;
+    border: 5px solid var(--text-color);
+    border-radius: 24px;
+    background: var(--shoal-grad);
+    color: #fff;
+  }
+  .in-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -40% -50%;
+    border-style: solid;
+    border-width: 18px 0 18px 30px;
+    border-color: transparent transparent transparent #fff;
+  }
+  .in-phone-side {
+    position: absolute;
+    right: 9px;
+    bottom: 44px;
+    display: grid;
+    gap: 12px;
+  }
+  .in-phone-text {
+    position: absolute;
+    left: 12px;
+    right: 40px;
+    bottom: 12px;
+
+    .in-line {
+      background: #ffffffb0;
+    }
+  }
+  .in-swipe {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    translate: -50%;
+    animation: in-swipe 1.8s ease-in-out infinite;
+  }
+
+  @media (max-height: 700px) {
+    .in-card .in-post + .in-post {
+      display: none;
+    }
+    .in-page {
+      padding-top: 40px;
+    }
+    .in-phone {
+      height: 170px;
+    }
+    .in-phone-side {
+      bottom: 28px;
+      gap: 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .in-pages {
+      scroll-behavior: auto;
+    }
+    .in-swipe {
+      animation: none;
+    }
+  }
+}
+@keyframes in-swipe {
+  50% {
+    transform: translateY(-6px);
+  }
+}
