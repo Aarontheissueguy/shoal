@@ -120,6 +120,20 @@ export default defineConfig(({ command }) => {
       preprocessorMaxWorkers: 1,
     },
     plugins: [
+      // Shoal: posts from other servers are rendered as HTML. Allowing only the app's own
+      // scripts means a hostile server's onerror=/javascript: can never run anything.
+      {
+        name: 'shoal-csp',
+        apply: 'build',
+        transformIndexHtml: {
+          order: 'post',
+          handler: (html) =>
+            html.replace(
+              /<head>/i,
+              `<head>\n    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'" />`,
+            ),
+        },
+      },
       // Has to come before preact(), else JSX macros won't be transformed
       // https://lingui.dev/blog/2026/10/01/native-macro-transform
       lingui({ macroTransform: true }),
@@ -289,7 +303,7 @@ export default defineConfig(({ command }) => {
           },
         },
         strategies: 'injectManifest',
-        injectRegister: 'inline',
+        injectRegister: 'script', // Shoal: was 'inline', which the CSP above forbids
         injectManifest: {
           // Prevent "Unable to find a place to inject the manifest" error
           injectionPoint: undefined,
