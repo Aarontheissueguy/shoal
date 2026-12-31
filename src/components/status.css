@@ -2010,16 +2010,16 @@ body:has(#modal-container .carousel) .status .media img:hover {
   /* Only 4, for now. Would be better if this is a for loop */
   &:has(.media[data-has-alt]:nth-child(1):is(:hover, :focus))
     figcaption
-    > div[data-caption-index~='1'],
+    > [data-caption-index~='1'],
   &:has(.media[data-has-alt]:nth-child(2):is(:hover, :focus))
     figcaption
-    > div[data-caption-index~='2'],
+    > [data-caption-index~='2'],
   &:has(.media[data-has-alt]:nth-child(3):is(:hover, :focus))
     figcaption
-    > div[data-caption-index~='3'],
+    > [data-caption-index~='3'],
   &:has(.media[data-has-alt]:nth-child(4):is(:hover, :focus))
     figcaption
-    > div[data-caption-index~='4'] {
+    > [data-caption-index~='4'] {
     color: var(--text-color);
   }
 }

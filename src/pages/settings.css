@@ -222,10 +222,10 @@
         border-radius: 1.1em;
         color: var(--button-text-color);
         background-color: var(--button-bg-color);
-
-        input:checked + span {
-          color: inherit;
-        }
+      }
+      /* Shoal: not inside the :has() above (see #columns in app.css) */
+      input:checked + span {
+        color: inherit;
       }
     }
   }

@@ -1808,7 +1808,7 @@ body:has(.media-modal-container + .status-deck) .media-post-link {
       :has(.sheet, #compose-container)
     )
     #modal-container
-    > div {
+    > [tabindex] {
     inset-inline-start: 0;
     inset-inline-end: 350px;
     width: auto;
@@ -2911,9 +2911,11 @@ ul.link-list li a .icon {
       3px 0 var(--bg-color);
   }
 }
-#columns:has(> :nth-child(3)) > *:nth-child(even),
+/* Shoal: after a :has(), name what's meant instead of `*`. Browsers share one list of what
+ * :has() can change, and `*` made it the whole page, restyled whenever a picture loaded. */
+#columns:has(> :nth-child(3)) > .deck-container:nth-child(even),
 #columns:has(> :nth-child(3))
-  > *:nth-child(even)
+  > .deck-container:nth-child(even)
   .timeline-deck
   > header
   .header-grid {

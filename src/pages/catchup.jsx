@@ -2068,7 +2068,10 @@ function PostPeek({ post, filterInfo }) {
               </span>
             )}
             {showPostContent && (
-              <div class="post-peek-html">
+              // Shoal: a class instead of :has() (see #columns in app.css)
+              <div
+                class={`post-peek-html ${theQuote?.content ? 'has-quote' : ''}`}
+              >
                 {isThread && (
                   <>
                     <span class="post-peek-tag post-peek-thread">
