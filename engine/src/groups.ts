@@ -277,4 +277,4 @@ export async function searchGroups(
     );
 }
 
-export const GROUP_SEARCH_HUB = 'lemmy.world';
+export const GROUP_SEARCH_HUB = 'lemmy.ml';

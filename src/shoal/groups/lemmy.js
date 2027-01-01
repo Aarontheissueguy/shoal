@@ -33,8 +33,8 @@ setLemmyLinks({
  * fallback reader for servers it can't read directly. Any Lemmy server works.
  */
 export const HUB_OPTIONS = [
-  { host: 'lemmy.world', note: msg`largest, sees the most groups` },
   { host: 'lemmy.ml', note: msg`the original Lemmy server` },
+  { host: 'lemmy.world', note: msg`largest, sees the most groups` },
   { host: 'sh.itjust.works', note: msg`large, general` },
   { host: 'lemmy.zip', note: msg`large, general` },
   { host: 'lemmy.ca', note: msg`Canada` },

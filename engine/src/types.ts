@@ -209,7 +209,7 @@ export interface ServerPrefs {
   groups?: string[];
   /** Id of the Mastodon list that holds the groups you joined (and keeps them out of Home). */
   groupsList?: string;
-  /** Lemmy server used for community search, discovery and as a fallback reader (default lemmy.world). */
+  /** Lemmy server used for community search, discovery and as a fallback reader (default lemmy.ml). */
   lemmyHub?: string;
 }
 
