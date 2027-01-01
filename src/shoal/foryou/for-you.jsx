@@ -11,6 +11,7 @@ import { TOPICS, topicToInterest } from '@shoal/engine';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -29,6 +30,7 @@ import useTitle from '../../utils/useTitle';
 import { FeedRow, StatusLine, TopicRow } from '../components/view-bar';
 import { reloadJoined } from '../groups/joined-groups';
 import { resetCaches as resetLemmyCaches } from '../groups/lemmy';
+import keepSpot from '../utils/keep-spot';
 import { isLite } from '../utils/lite-mode';
 import { checkOwnPosts, recentOwnPosts } from '../utils/own-posts';
 import { errorText, timeAgo } from '../utils/utils';
@@ -76,7 +78,7 @@ const ONBOARD_KEY = 'shoal-onboard-dismissed';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Leaving For You (e.g. to open a group) and coming back restores this view. */
 const VIEW_TTL = 30 * 60_000;
-const viewCache = new Map(); // engine id -> { at, viewKey, ranked, cursor, caughtUp, items, scrollTop }
+const viewCache = new Map(); // engine id -> { at, viewKey, ranked, cursor, caughtUp, items, spot }
 
 function ForYou(props) {
   const { _, t } = useLingui();
@@ -115,26 +117,20 @@ function ForYou(props) {
       rankedRef.current = saved.ranked;
       cursor.current = saved.cursor;
       caughtUpShown.current = saved.caughtUp;
+      loadedItems.current = saved.items; // also if you leave before they show
     }
   }
   const pageId = guest ? `foryou-${instance}` : 'foryou';
-  const lastScroll = useRef(0);
-  useEffect(() => {
-    // Track the scroll position while you're here (the element is gone by unmount time).
-    let el = null;
-    const onScroll = () => {
-      lastScroll.current = el.scrollTop;
-    };
-    const attach = setInterval(() => {
-      el = document.getElementById(`${pageId}-page`);
-      if (el) {
-        clearInterval(attach);
-        el.addEventListener('scroll', onScroll, { passive: true });
-      }
-    }, 200);
+  const spot = useRef(restore.current?.spot); // the post you're at
+  const keeper = useRef(null);
+  useLayoutEffect(() => {
+    const el = document.getElementById(`${pageId}-page`);
+    if (el)
+      keeper.current = keepSpot(el, spot.current, (s) => {
+        spot.current = s;
+      });
     return () => {
-      clearInterval(attach);
-      el?.removeEventListener('scroll', onScroll);
+      keeper.current?.end();
       viewCache.set(engine._id, {
         at: Date.now(),
         viewKey: viewKey(configRef.current),
@@ -142,7 +138,7 @@ function ForYou(props) {
         cursor: cursor.current,
         caughtUp: caughtUpShown.current,
         items: loadedItems.current,
-        scrollTop: lastScroll.current,
+        spot: spot.current,
       });
     };
   }, [engine]);
@@ -360,6 +356,7 @@ function ForYou(props) {
     viewCache.delete(engine._id);
     cursor.current = 0;
     setRefreshTick((t) => t + 1);
+    keeper.current?.stop();
     document.getElementById(`${pageId}-page`)?.scrollTo({ top: 0 });
   }, [snapStates.ownPostTick]);
 
@@ -429,30 +426,6 @@ function ForYou(props) {
     if (firstLoad && back?.items?.length) {
       restore.current = false;
       loadedItems.current = back.items;
-      const top = back.scrollTop;
-      // Keep putting it back for a moment: the timeline scrolls to the top when it mounts
-      // and images load in after the first paint.
-      let until = Date.now() + 1500;
-      const stop = () => {
-        until = 0; // you started scrolling: don't fight it
-      };
-      window.addEventListener('wheel', stop, { once: true, passive: true });
-      window.addEventListener('touchstart', stop, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener('keydown', stop, { once: true });
-      const put = () => {
-        const el = document.getElementById(`${pageId}-page`);
-        if (
-          el &&
-          Math.abs(el.scrollTop - top) > 30 &&
-          el.scrollHeight - el.clientHeight >= top
-        )
-          el.scrollTo({ top, behavior: 'instant' }); // the decks scroll smoothly
-        if (Date.now() < until) requestAnimationFrame(put);
-      };
-      setTimeout(put, 0);
       return { done: false, value: back.items };
     }
     restore.current = false;
@@ -590,6 +563,7 @@ function ForYou(props) {
         useItemID
         refresh={refreshTick}
         moreAvailable={moreTick}
+        ownBack
         clearWhenRefresh
         filterContext={guest ? 'public' : 'home'}
         showFollowedTags

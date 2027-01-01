@@ -134,7 +134,7 @@ export function CommentItem({
     setMenu(props);
   };
   return (
-    <li class={level === 1 ? 'descendant' : ''}>
+    <li class={level === 1 ? 'descendant' : ''} data-spot={c.id}>
       <div class="status-focus" tabIndex={0}>
         <article
           class={`status small ${menu ? 'status-menu-open' : ''}`}

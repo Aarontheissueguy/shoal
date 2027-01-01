@@ -16,6 +16,7 @@ import Menu2 from '../components/menu2';
 import NameText from '../components/name-text';
 import RelativeTime from '../components/relative-time';
 import Timeline from '../components/timeline';
+import { isRevisiting } from '../shoal/utils/nav-trail';
 import { api } from '../utils/api';
 import { oklab2rgb, rgb2oklab } from '../utils/color-utils';
 import { filteredItems } from '../utils/filters';
@@ -66,6 +67,9 @@ function fetchLinkList(masto, params) {
   return masto.v1.timelines.link.list(params).values();
 }
 
+// Shoal: they load with the first posts, which Back doesn't load again
+const shownHeaders = {};
+
 function Trending({ columnMode, ...props }) {
   const { t } = useLingui();
   const snapStates = useSnapshot(states);
@@ -81,8 +85,10 @@ function Trending({ columnMode, ...props }) {
 
   const sameCurrentInstance = instance === currentInstance;
 
-  const [hashtags, setHashtags] = useState([]);
-  const [links, setLinks] = useState([]);
+  const header = isRevisiting() && shownHeaders[instance]; // Shoal
+  const [hashtags, setHashtags] = useState(header?.hashtags || []);
+  const [links, setLinks] = useState(header?.links || []);
+  shownHeaders[instance] = { hashtags, links };
   const trendIterator = useRef();
 
   async function fetchTrends(firstLoad) {

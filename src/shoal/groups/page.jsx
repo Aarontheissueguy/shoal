@@ -31,6 +31,7 @@ import store from '../../utils/store';
 import useScrollFn from '../../utils/useScrollFn';
 import BackOrHome from '../components/back-or-home';
 import { Chip, ChipRow } from '../components/view-bar';
+import keepSpot from '../utils/keep-spot';
 
 import { getLayout, setLayout } from './lemmy';
 
@@ -45,13 +46,13 @@ export const POST_SORTS = [
 
 /**
  * Remembers where you were on each group page: the post at the top of the screen (and
- * how far it was scrolled past), plus the raw offset as a fallback. Kept on the device (not
- * just this session) for 30 minutes, like the lists themselves, so it survives the phone
+ * how far it was scrolled past; see keep-spot.js). Kept on the device (not just this session)
+ * for a while, so it survives the phone
  * closing the app in the background.
  */
 const SCROLL_KEY = 'shoal-communities-scroll';
 
-const SCROLL_KEEP_MS = 30 * 60_000;
+const SCROLL_KEEP_MS = 2 * 60 * 60_000;
 
 const recent = (positions) =>
   Object.fromEntries(
@@ -82,23 +83,8 @@ window.addEventListener('pagehide', () => {
   if (scrollWrite) writeScroll();
 });
 
-/** The post (its data-group-key) you were at on a page (`key`: its path), if any. */
+/** The post (its data-spot) you were at on a page (`key`: its path), if any. */
 export const lastSeenPost = (key) => scrollPositions[key]?.anchor;
-
-/** The first post whose bottom is below the top of the scroller. */
-function topAnchor(el) {
-  const top = el.getBoundingClientRect().top;
-  for (const a of el.querySelectorAll('[data-group-key]')) {
-    const r = a.getBoundingClientRect();
-    if (r.bottom > top + 1)
-      return { anchor: a.dataset.groupKey, off: r.top - top };
-  }
-  return null;
-}
-
-function readPos(el) {
-  return { y: el.scrollTop, ...(el.scrollTop > 0 ? topAnchor(el) : null) };
-}
 
 export default function Page({ id, title, children, headerEnd }) {
   const deckRef = useRef(null);
@@ -114,7 +100,7 @@ export default function Page({ id, title, children, headerEnd }) {
   const setDeck = useCallback((node) => {
     for (const ref of [deckRef, jRef, kRef, oRef]) setRef(ref, node);
   }, []);
-  const restoringRef = useRef(false);
+  const spotRef = useRef(null);
   const { resetScrollDirection } = useScrollFn(
     { scrollableRef: deckRef, distanceFromEnd: 2, scrollThresholdStart: 44 },
     ({ scrollDirection, nearReachStart }) => {
@@ -122,7 +108,7 @@ export default function Page({ id, title, children, headerEnd }) {
       headerRef.current.hidden =
         states.settings.autoHideBars &&
         !states.composerState.minimized &&
-        !restoringRef.current &&
+        !spotRef.current?.restoring() &&
         scrollDirection === 'end' &&
         !nearReachStart;
     },
@@ -134,60 +120,13 @@ export default function Page({ id, title, children, headerEnd }) {
   };
   useEffect(showBars, [key, composerState.minimized]);
 
-  // Restore where you were. Content from this session renders at once, but images above
-  // the spot keep loading and shift it, so keep re-pinning the remembered post for a few
-  // seconds (stopping as soon as you scroll yourself). Keep saving while you scroll.
-  // Before the page is painted, and without the decks' smooth scrolling: no movement to see.
+  // Before the page is painted, so there's no movement to see.
   useLayoutEffect(() => {
     const el = deckRef.current;
     if (!el) return;
-    const pos = scrollPositions[key] || { y: 0 };
-    let raf;
-    let restoring = pos.y > 0;
-    restoringRef.current = restoring;
-    const until = Date.now() + 4000;
-    const stop = () => {
-      restoring = false;
-      restoringRef.current = false;
-    };
-    const jump = (top) => el.scrollTo({ top, behavior: 'instant' });
-    let a = null;
-    const apply = () => {
-      if (!restoring) return;
-      if (pos.anchor && !a?.isConnected)
-        a = [...el.querySelectorAll('[data-group-key]')].find(
-          (x) => x.dataset.groupKey === pos.anchor,
-        );
-      if (a) {
-        const d =
-          a.getBoundingClientRect().top -
-          el.getBoundingClientRect().top -
-          (pos.off || 0);
-        if (Math.abs(d) > 1) jump(el.scrollTop + d);
-      } else if (el.scrollHeight - el.clientHeight >= pos.y) jump(pos.y);
-      if (Date.now() < until) raf = requestAnimationFrame(apply);
-      else stop();
-    };
-    apply();
-    const userEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-    userEvents.forEach((n) => el.addEventListener(n, stop, { passive: true }));
-    // Save on every scroll (once per frame). Not on leaving: by then the page may already
-    // be detached and report 0.
-    let pending = 0;
-    const onScroll = () => {
-      if (restoring || pending) return;
-      pending = requestAnimationFrame(() => {
-        pending = 0;
-        if (el.isConnected) saveScroll(key, readPos(el));
-      });
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      cancelAnimationFrame(pending);
-      el.removeEventListener('scroll', onScroll);
-      userEvents.forEach((n) => el.removeEventListener(n, stop));
-    };
+    const spot = keepSpot(el, scrollPositions[key], (s) => saveScroll(key, s));
+    spotRef.current = spot;
+    return spot.end;
   }, [key]);
 
   return (

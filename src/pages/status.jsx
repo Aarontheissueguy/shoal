@@ -35,6 +35,7 @@ import RelativeTime from '../components/relative-time';
 import Status from '../components/status';
 import Tooltip from '../components/tooltip';
 import { collapseOnHeaderTap } from '../shoal/utils/collapse-replies';
+import keepSpot from '../shoal/utils/keep-spot';
 import keepPages from '../shoal/utils/kept-pages';
 import {
   closePost,
@@ -647,6 +648,9 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
     return { allStatuses, ancestorsIsThread, mappedNestedDescendants };
   };
 
+  // Shoal: the thread that's open now; what arrives late for another one isn't shown
+  const openKey = useRef();
+  openKey.current = sKey;
   const initContext = ({ reloadHero } = {}) => {
     console.debug('initContext', id);
     // Shoal: nothing to load after Back. The refresh button still shows by its age.
@@ -659,6 +663,8 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
         },
       );
       fullContext.current = { ...context, heroStatus };
+      // Decides which replies are collapsed
+      totalDescendants.current = context.descendants.length;
       setStatuses(keptThread.statuses);
       setThreadsCount(keptThread.threadsCount);
       setLimit(keptThread.limit);
@@ -716,13 +722,14 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
           });
         } catch (e) {
           console.error(e);
-          setUIState('error');
+          if (openKey.current === sKey) setUIState('error');
           return;
         }
       }
 
       try {
         const context = await contextFetch;
+        if (openKey.current !== sKey) return;
         const { ancestors } = context;
         fullContext.current = { ...context, heroStatus };
         const { allStatuses, ancestorsIsThread, mappedNestedDescendants } =
@@ -771,7 +778,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
         threadifyStatus(heroStatus, instance);
       } catch (e) {
         console.error(e);
-        setUIState('error');
+        if (openKey.current === sKey) setUIState('error');
       }
     })();
 
@@ -814,7 +821,9 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
     console.debug('STATUSES', statuses);
     const scrollPosition = scrollPositions[id];
     console.debug('scrollPosition', scrollPosition);
-    if (!!scrollPosition) {
+    if (keptThread?.spot?.y > 0) {
+      // Shoal: keepSpot below takes you back
+    } else if (!!scrollPosition) {
       console.debug('Case 1', {
         id,
         scrollPosition,
@@ -846,6 +855,14 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
     // RESET
     scrollOffsets.current = null;
   }, [statuses]);
+  // Shoal: after Back, go to the reply you were at (the pixels above can mean another one)
+  useLayoutEffect(
+    () =>
+      keepSpot(scrollableRef.current, keptThread?.spot, (spot) =>
+        keptThreads.update(sKey, { spot }),
+      ).end,
+    [sKey],
+  );
 
   useEffect(() => {
     if (snapStates.reloadStatusPage <= 0) return;
@@ -1169,6 +1186,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
       return (
         <li
           key={statusID}
+          data-spot={statusID} // Shoal
           ref={isHero ? heroStatusRef : null}
           class={`${ancestor ? 'ancestor' : ''} ${
             descendant ? 'descendant' : ''
@@ -2062,7 +2080,7 @@ function SubComments({
       {renderReplies && (
         <ul>
           {replies.map((r) => (
-            <li key={r.id}>
+            <li key={r.id} data-spot={r.id}>
               {/* <Link
               class="status-link"
               to={instance ? `/${instance}/s/${r.id}` : `/s/${r.id}`}

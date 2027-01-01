@@ -20,6 +20,7 @@ import getHTMLText from '../../utils/getHTMLText';
 import shortenNumber from '../../utils/shorten-number';
 import states from '../../utils/states';
 import useTruncated from '../../utils/useTruncated';
+import { isRevisiting } from '../utils/nav-trail';
 
 import { PostActions, Upvotes, useActions } from './actions';
 import { GroupIcon } from './group-rows';
@@ -157,7 +158,7 @@ export const PostItem = memo(function PostItem({
   return (
     <li
       class={`group-post ${showGroup ? 'foryou-item with-reasons' : ''}`}
-      data-group-key={post.apId}
+      data-spot={post.apId}
       onPointerEnter={prefetch}
       onTouchStart={prefetch}
       onErrorCapture={avatarFallback}
@@ -231,6 +232,9 @@ export const PostItem = memo(function PostItem({
 
 /** How long a loaded list (with every page you scrolled through) is kept for going back. */
 const LIST_KEEP = 30 * 60_000;
+/** With Back you expect the very list you left, so it may be older. */
+const LIST_KEEP_BACK = 2 * 60 * 60_000;
+const keepFor = () => (isRevisiting() ? LIST_KEEP_BACK : LIST_KEEP);
 
 /**
  * Posts are shown a few at a time while you scroll: with many groups a single page can hold
@@ -242,7 +246,7 @@ const SHOW = 30;
 export function PostList({ load, listKey, showGroup }) {
   const layout = useLayout();
   const key = `list:${listKey}`;
-  const saved = cached(key, LIST_KEEP);
+  const saved = cached(key, keepFor());
   const [posts, setPosts] = useState(saved?.posts || []);
   const [state, setState] = useState(saved ? 'default' : 'loading');
   const [page, setPage] = useState(saved?.page || 0); // pages loaded
@@ -264,10 +268,10 @@ export function PostList({ load, listKey, showGroup }) {
 
   const mounted = useRef(false);
   useEffect(() => {
-    if (mounted.current) setShown(enough(cached(key, LIST_KEEP)?.posts || []));
+    if (mounted.current) setShown(enough(cached(key, keepFor())?.posts || []));
     mounted.current = true;
     const id = ++loadId.current;
-    const hit = cached(key, LIST_KEEP);
+    const hit = cached(key, keepFor());
     if (hit) {
       // Shown instantly from this session; nothing to do.
       setPosts(hit.posts);

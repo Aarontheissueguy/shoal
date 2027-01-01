@@ -15,6 +15,7 @@ import { useSnapshot } from 'valtio';
 
 import BackOrHome from '../shoal/components/back-or-home';
 import { CaughtUpItem, ForYouItem } from '../shoal/foryou/item';
+import useKeptList from '../shoal/utils/kept-list';
 import FilterContext from '../utils/filter-context';
 import { filteredItems, isFiltered } from '../utils/filters';
 import isRTL from '../utils/is-rtl';
@@ -246,15 +247,20 @@ function Timeline({
   showReplyParent,
   clearWhenRefresh,
   moreAvailable, // Shoal: bump to say new items can be loaded after "The end."
+  ownBack, // Shoal: the page itself takes you back to where you were
 }) {
   const snapStates = useSnapshot(states);
   const autoHideBars = snapStates.settings.autoHideBars;
-  const [items, setItems] = useState([]);
-  const [uiState, setUIState] = useState('start');
-  const [showMore, setShowMore] = useState(false);
+  // Shoal: Back shows the list as you left it (see kept-list.js)
+  const list = useKeptList({ id, instance, view, refresh, off: ownBack });
+  const { back } = list;
+  const [items, setItems] = useState(back?.items || []);
+  const [uiState, setUIState] = useState(back ? 'default' : 'start');
+  const [showMore, setShowMore] = useState(!!back?.showMore);
   const [showNew, setShowNew] = useState(false);
   const [visible, setVisible] = useState(true);
   const scrollableRef = useRef();
+  list.track(scrollableRef, { items, showMore, fetchItems, checkForUpdates });
 
   console.debug('RENDER Timeline', id, refresh);
   __BENCHMARK.start(`timeline-${id}-load`);
@@ -271,7 +277,7 @@ function Timeline({
       (async () => {
         try {
           const ts = (loadItemsTS.current = Date.now());
-          let { done, value } = await fetchItems(firstLoad);
+          let { done, value } = await list.fetchItems(firstLoad);
           if (ts !== loadItemsTS.current) return;
           if (done) {
             // Iterator has completed (no more pages)
@@ -409,6 +415,7 @@ function Timeline({
   );
 
   useEffect(() => {
+    if (back) return; // Shoal
     scrollableRef.current?.scrollTo({ top: 0 });
     loadItems(true);
   }, []);
@@ -474,7 +481,7 @@ function Timeline({
         loadItems(true);
       } else {
         console.log('✨ Check updates', id, snapStates.settings.autoRefresh);
-        const hasUpdate = await checkForUpdates();
+        const hasUpdate = await list.checkForUpdates();
         if (hasUpdate) {
           console.log('✨ Has new updates', id);
           setShowNew(true);

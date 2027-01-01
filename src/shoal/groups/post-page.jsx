@@ -26,6 +26,7 @@ import getHTMLText from '../../utils/getHTMLText';
 import niceDateTime from '../../utils/nice-date-time';
 import useTitle from '../../utils/useTitle';
 import { collapseOnHeaderTap } from '../utils/collapse-replies';
+import keepSpot from '../utils/keep-spot';
 import keepPages from '../utils/kept-pages';
 import { closePost, onCloseClick, underlayPath } from '../utils/nav-trail';
 import { errorText } from '../utils/utils';
@@ -149,7 +150,7 @@ function PostWindowMenu({ sort, onSort, onReload, scroller }) {
   );
 }
 
-const keptPosts = keepPages(); // { post, comments, scrollTop }
+const keptPosts = keepPages(); // { post, comments, spot }
 
 /**
  * A group post opens like a normal post: a window over the page you came from, which
@@ -220,14 +221,12 @@ export default function GroupPostPage() {
   useLayoutEffect(() => {
     const el = deckRef.current;
     if (!el) return;
-    const top = keptPosts.get(key)?.scrollTop || 0;
-    el.scrollTo({ top, behavior: 'instant' });
-    if (!top) keptPosts.update(key, { scrollTop: 0 }); // opened anew
-    const onScroll = () => {
-      if (el.isConnected) keptPosts.update(key, { scrollTop: el.scrollTop });
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    const spot = keptPosts.get(key)?.spot;
+    if (!spot) {
+      keptPosts.update(key, { spot: null }); // opened anew
+      el.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    return keepSpot(el, spot, (s) => keptPosts.update(key, { spot: s })).end;
   }, [key]);
 
   // Like the normal post window: the page underneath is inert, Esc closes.

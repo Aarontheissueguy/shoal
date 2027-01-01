@@ -49,6 +49,7 @@ export function ForYouItem({ fy, children }) {
   return (
     <InView
       as="li"
+      data-spot={key}
       class={`foryou-item ${inNetwork ? '' : 'discovery'} ${showBar ? 'with-reasons' : ''} ${
         isOwnItem(fy) ? 'own-post' : ''
       }`}
