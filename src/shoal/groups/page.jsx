@@ -5,7 +5,13 @@ import './groups.css';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'preact/hooks';
 import { useLocation } from 'react-router-dom';
 import { useSnapshot } from 'valtio';
 
@@ -76,6 +82,9 @@ window.addEventListener('pagehide', () => {
   if (scrollWrite) writeScroll();
 });
 
+/** The post (its data-group-key) you were at on a page (`key`: its path), if any. */
+export const lastSeenPost = (key) => scrollPositions[key]?.anchor;
+
 /** The first post whose bottom is below the top of the scroller. */
 function topAnchor(el) {
   const top = el.getBoundingClientRect().top;
@@ -128,7 +137,8 @@ export default function Page({ id, title, children, headerEnd }) {
   // Restore where you were. Content from this session renders at once, but images above
   // the spot keep loading and shift it, so keep re-pinning the remembered post for a few
   // seconds (stopping as soon as you scroll yourself). Keep saving while you scroll.
-  useEffect(() => {
+  // Before the page is painted, and without the decks' smooth scrolling: no movement to see.
+  useLayoutEffect(() => {
     const el = deckRef.current;
     if (!el) return;
     const pos = scrollPositions[key] || { y: 0 };
@@ -140,11 +150,12 @@ export default function Page({ id, title, children, headerEnd }) {
       restoring = false;
       restoringRef.current = false;
     };
+    const jump = (top) => el.scrollTo({ top, behavior: 'instant' });
+    let a = null;
     const apply = () => {
       if (!restoring) return;
-      const a =
-        pos.anchor &&
-        [...el.querySelectorAll('[data-group-key]')].find(
+      if (pos.anchor && !a?.isConnected)
+        a = [...el.querySelectorAll('[data-group-key]')].find(
           (x) => x.dataset.groupKey === pos.anchor,
         );
       if (a) {
@@ -152,9 +163,8 @@ export default function Page({ id, title, children, headerEnd }) {
           a.getBoundingClientRect().top -
           el.getBoundingClientRect().top -
           (pos.off || 0);
-        if (Math.abs(d) > 1) el.scrollTop += d;
-      } else if (el.scrollHeight - el.clientHeight >= pos.y)
-        el.scrollTop = pos.y;
+        if (Math.abs(d) > 1) jump(el.scrollTop + d);
+      } else if (el.scrollHeight - el.clientHeight >= pos.y) jump(pos.y);
       if (Date.now() < until) raf = requestAnimationFrame(apply);
       else stop();
     };

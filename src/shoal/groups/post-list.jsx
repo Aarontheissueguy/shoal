@@ -1,8 +1,10 @@
 // Shoal: lists of group posts. They look like the posts in every other timeline.
 import { Trans, useLingui } from '@lingui/react/macro';
 import { linkMedia } from '@shoal/engine';
+import { memo } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { InView } from 'react-intersection-observer';
+import { useLocation } from 'react-router-dom';
 import { useSnapshot } from 'valtio';
 
 import Avatar from '../../components/avatar';
@@ -22,7 +24,7 @@ import useTruncated from '../../utils/useTruncated';
 import { PostActions, Upvotes, useActions } from './actions';
 import { GroupIcon } from './group-rows';
 import { cached, groupPath, postPath, prefetchPost, remember } from './lemmy';
-import { useLayout } from './page';
+import { lastSeenPost, useLayout } from './page';
 import { asAccount, avatarFallback, openPerson } from './people';
 
 /** The text of a post or comment on one line. */
@@ -136,7 +138,11 @@ function PostTitle({ post }) {
 }
 
 /** A post in a list. It looks like the posts in every other timeline. */
-export function PostItem({ post, layout, showGroup = true }) {
+export const PostItem = memo(function PostItem({
+  post,
+  layout,
+  showGroup = true,
+}) {
   const { t } = useLingui();
   const a = useActions(post.apId);
   const { inlineActions, hidePostMetrics } = useSnapshot(states).settings;
@@ -221,10 +227,16 @@ export function PostItem({ post, layout, showGroup = true }) {
       </Link>
     </li>
   );
-}
+});
 
 /** How long a loaded list (with every page you scrolled through) is kept for going back. */
 const LIST_KEEP = 30 * 60_000;
+
+/**
+ * Posts are shown a few at a time while you scroll: with many groups a single page can hold
+ * hundreds, and building all of them takes a phone a while, every time you open the tab.
+ */
+const SHOW = 30;
 
 /** `listKey` says which list it is; a new one loads from the start. */
 export function PostList({ load, listKey, showGroup }) {
@@ -237,8 +249,23 @@ export function PostList({ load, listKey, showGroup }) {
   const [more, setMore] = useState(saved?.more ?? true);
   const [errorMessage, setErrorMessage] = useState('');
   const loadId = useRef(0);
+  // Coming back, the post you were at is there right away, so the page can go to it.
+  const { pathname, search } = useLocation();
+  const enough = (list) => {
+    const last = lastSeenPost(pathname + search);
+    const index = last ? list.findIndex((p) => p.apId === last) : -1;
+    return Math.max(SHOW, index + 1 + SHOW / 2);
+  };
+  const [shown, setShown] = useState(() => enough(posts));
+  const showMore = () => {
+    if (shown < posts.length) setShown(shown + SHOW);
+    else loadMore();
+  };
 
+  const mounted = useRef(false);
   useEffect(() => {
+    if (mounted.current) setShown(enough(cached(key, LIST_KEEP)?.posts || []));
+    mounted.current = true;
     const id = ++loadId.current;
     const hit = cached(key, LIST_KEEP);
     if (hit) {
@@ -293,7 +320,7 @@ export function PostList({ load, listKey, showGroup }) {
     <>
       {!!posts.length && (
         <ul class={`timeline group-posts layout-${layout}`}>
-          {posts.map((p) => (
+          {posts.slice(0, shown).map((p) => (
             <PostItem
               key={p.apId}
               post={p}
@@ -328,15 +355,15 @@ export function PostList({ load, listKey, showGroup }) {
         <p class="ui-state insignificant">
           <Trans>No posts here yet.</Trans>
         </p>
-      ) : more ? (
+      ) : more || shown < posts.length ? (
         <InView
           rootMargin="0px 0px 800px 0px"
-          onChange={(v) => v && state === 'default' && loadMore()}
+          onChange={(v) => v && state === 'default' && showMore()}
         >
           <button
             type="button"
             class="plain block group-more"
-            onClick={loadMore}
+            onClick={showMore}
           >
             <Trans>Show more…</Trans>
           </button>
