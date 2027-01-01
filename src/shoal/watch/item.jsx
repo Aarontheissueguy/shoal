@@ -2,6 +2,7 @@
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'preact/hooks';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import Loader from '../../components/loader';
@@ -33,13 +34,15 @@ export function WatchItem({
   const { _, t } = useLingui();
   const c = r.candidate;
   const [expanded, setExpanded] = useState(false);
+  const { postUsernameOnly } = useSnapshot(states).settings;
   // Far from the screen: just an empty frame of the right height (keeps the page light).
   if (!near)
     return <section class="watch-item" data-index={index} data-key={c.key} />;
   const s = c.status;
   const v = videoOf(s);
   const caption = getHTMLText(s.content);
-  const name = s.account.displayName || s.account.username;
+  const name =
+    (!postUsernameOnly && s.account.displayName) || s.account.username;
   const isAi = !!s._loops?.aiGenerated;
   return (
     <section class="watch-item" data-index={index} data-key={c.key}>

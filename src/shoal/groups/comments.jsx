@@ -2,6 +2,7 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { ControlledMenu } from '@szhsin/react-menu';
 import { useState } from 'preact/hooks';
+import { useSnapshot } from 'valtio';
 
 import Avatar from '../../components/avatar';
 import Icon from '../../components/icon';
@@ -12,6 +13,7 @@ import TranslationBlock from '../../components/translation-block';
 import getHTMLText from '../../utils/getHTMLText';
 import safeBoundingBoxPadding from '../../utils/safe-bounding-box-padding';
 import shortenNumber from '../../utils/shorten-number';
+import states from '../../utils/states';
 
 import { ItemMenu, Upvotes, menuOverPost, useActions } from './actions';
 import { asAccount, missingAvatar, openPerson } from './people';
@@ -125,6 +127,7 @@ export function CommentItem({
 }) {
   const { t } = useLingui();
   const a = useActions(c.apId);
+  const { postUsernameOnly } = useSnapshot(states).settings;
   const [menu, setMenu] = useState(null); // how the ⋯ menu is placed, while it's open
   const { from, ...placement } = menu || {};
   const [translate, setTranslate] = useState(false);
@@ -223,6 +226,7 @@ export function CommentItem({
                   <NameText
                     account={asAccount(c.author)}
                     showAvatar
+                    subtle={postUsernameOnly}
                     onClick={() => openPerson(c.author)}
                   />
                 </span>

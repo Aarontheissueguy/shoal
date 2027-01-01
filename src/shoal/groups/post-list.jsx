@@ -146,7 +146,8 @@ export const PostItem = memo(function PostItem({
 }) {
   const { t } = useLingui();
   const a = useActions(post.apId);
-  const { inlineActions, hidePostMetrics } = useSnapshot(states).settings;
+  const { inlineActions, hidePostMetrics, postUsernameOnly } =
+    useSnapshot(states).settings;
   const author = asAccount(post.author);
   const openAuthor = (e) => {
     e.preventDefault();
@@ -189,7 +190,11 @@ export const PostItem = memo(function PostItem({
             <div class="meta">
               <span class="meta-name">
                 <span class="meta-name-inner">
-                  <NameText account={author} onClick={openAuthor} />
+                  <NameText
+                    account={author}
+                    onClick={openAuthor}
+                    subtle={postUsernameOnly}
+                  />
                 </span>
               </span>{' '}
               <span class="time">

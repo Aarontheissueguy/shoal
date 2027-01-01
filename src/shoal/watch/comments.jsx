@@ -2,6 +2,7 @@
 import { Plural, Trans } from '@lingui/react/macro';
 import { LoopsReader, MastoClient } from '@shoal/engine';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import Loader from '../../components/loader';
@@ -10,6 +11,7 @@ import { api } from '../../utils/api';
 import getHTMLText from '../../utils/getHTMLText';
 import shortenNumber from '../../utils/shorten-number';
 import showToast from '../../utils/show-toast';
+import states from '../../utils/states';
 import { getCurrentAccount } from '../../utils/store-utils';
 import { replyTo } from '../utils/home-server';
 import { errorText } from '../utils/utils';
@@ -24,6 +26,7 @@ import { homeIdOf, uriOf } from './video';
 export default function CommentsPanel({ r, authenticated }) {
   const c = r.candidate;
   const s = c.status;
+  const { postUsernameOnly } = useSnapshot(states).settings;
   const [origin, setOrigin] = useState(null);
   const [mine, setMine] = useState([]); // from your server: { id, uri, name, avatar, text, at, own }
   const homeId = useRef(null);
@@ -144,7 +147,7 @@ export default function CommentsPanel({ r, authenticated }) {
                 <span class="watch-avatar-blank" />
               )}
               <div>
-                <b>{x.name}</b>{' '}
+                <b>{(postUsernameOnly && x.username) || x.name}</b>{' '}
                 <span class="insignificant">
                   {x.at && <RelativeTime datetime={x.at} format="micro" />}
                   {x.own && ' · you'}
@@ -167,6 +170,7 @@ export default function CommentsPanel({ r, authenticated }) {
 const commentBy = ({ uri, account, createdAt }) => ({
   uri,
   name: account?.displayName || account?.name || account?.username,
+  username: account?.username,
   user: (account?.username || '').toLowerCase(),
   avatar: account?.avatar,
   at: createdAt,
