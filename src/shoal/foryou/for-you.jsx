@@ -55,7 +55,16 @@ import {
 
 const pageSize = () => (isLite() ? 10 : 20);
 /** The pool is topped up in the background when it's older than this. */
-const STALE_MS = 15 * 60_000;
+const STALE_MS = 60 * 60_000;
+/**
+ * A gather the phone cut off by closing the app isn't started over at once: what was gathered
+ * before is shown, and the next try is this much later.
+ */
+const RETRY_MS = 10 * 60_000;
+const triedKey = (engine) => `shoal-gather-tried:${engine._id}`;
+const isDue = (engine) =>
+  engine.isStale(STALE_MS) &&
+  Date.now() - (+store.local.get(triedKey(engine)) || 0) > RETRY_MS;
 /** The reload button gathers again only if the last gather is older than this. */
 const RELOAD_GATHER_MS = 2 * 60_000;
 const STARTING_OVER = {
@@ -206,6 +215,7 @@ function ForYou(props) {
       if (gatherRun.current) return gatherRun.current;
       let full = wantFull;
       setError(null);
+      store.local.set(triedKey(engine), Date.now());
       const run = (async () => {
         try {
           // If what-to-fetch changed meanwhile (e.g. topics added during a run), gather again.
@@ -299,7 +309,7 @@ function ForYou(props) {
         setRanked(rankedRef.current);
       else if (engine.candidates.size && !cursor.current)
         applyRanking(rankNow());
-      if (needsGather(configRef.current, engine) || engine.isStale(STALE_MS))
+      if (needsGather(configRef.current, engine) || isDue(engine))
         gather({ full: engine.isStale(STALE_MS) });
     })();
     return () => {
@@ -313,7 +323,7 @@ function ForYou(props) {
       if (
         document.visibilityState === 'visible' &&
         engine.candidates.size &&
-        engine.isStale(STALE_MS)
+        isDue(engine)
       )
         gather({ full: true });
     };
@@ -439,7 +449,7 @@ function ForYou(props) {
           Math.abs(el.scrollTop - top) > 30 &&
           el.scrollHeight - el.clientHeight >= top
         )
-          el.scrollTop = top;
+          el.scrollTo({ top, behavior: 'instant' }); // the decks scroll smoothly
         if (Date.now() < until) requestAnimationFrame(put);
       };
       setTimeout(put, 0);

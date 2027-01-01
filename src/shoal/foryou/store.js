@@ -342,7 +342,8 @@ export function coverageKey(c) {
       i.hideEverywhere,
       i.serverModes || null,
     ]),
-    s.servers,
+    // The same groups in another order are no reason to gather again.
+    { ...s.servers, groups: [...s.servers.groups].sort() },
     s.budget,
     s.filters.maxAgeHours,
   ]);
