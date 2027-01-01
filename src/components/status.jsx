@@ -24,6 +24,7 @@ import { useSnapshot } from 'valtio';
 
 import MediaCarousel from '../shoal/components/media-carousel';
 import { QuickFollow } from '../shoal/components/quick-follow';
+import { removeOwnPost } from '../shoal/utils/own-posts';
 import { api, getPreferences } from '../utils/api';
 import { getLangDetector } from '../utils/browser-translator';
 import { useEditHistory } from '../utils/edit-history-context';
@@ -1718,6 +1719,7 @@ function Status({
                         await masto.v1.statuses.$select(id).remove();
                         const cachedStatus = getStatus(id, instance);
                         cachedStatus._deleted = true;
+                        removeOwnPost(id, instance); // Shoal
                         showToast(t`Post deleted`);
                       } catch (e) {
                         console.error(e);

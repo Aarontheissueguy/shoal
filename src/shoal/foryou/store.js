@@ -451,6 +451,10 @@ export function topicGatherSettings(c) {
   };
 }
 
+/** Your own new posts are pinned on top of the feed, with a key of their own. */
+export const ownItemKey = (statusId) => `own:${statusId}`;
+export const isOwnItem = (fy) => !!fy?.key.startsWith('own:');
+
 /** UI state shared between the page, the timeline items and the settings sheet. */
 export const foryouState = proxy({
   showTune: false,

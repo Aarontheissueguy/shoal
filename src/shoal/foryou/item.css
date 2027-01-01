@@ -151,3 +151,8 @@
 .group-link:hover {
   border-color: color-mix(in srgb, var(--shoal-accent) 60%, transparent);
 }
+
+/* Your own post on top goes away when you delete it. */
+.foryou-item.own-post:has(> .status-link > .status-deleted) {
+  display: none;
+}

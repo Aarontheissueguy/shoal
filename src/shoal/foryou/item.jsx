@@ -12,7 +12,7 @@ import Link from '../../components/link';
 import shortenNumber from '../../utils/shorten-number';
 import { groupPath } from '../groups/lemmy';
 
-import { foryouState, getEngineById } from './store';
+import { foryouState, getEngineById, isOwnItem } from './store';
 
 const ENGAGEMENTS = {
   'favourite-button': 'like',
@@ -49,7 +49,9 @@ export function ForYouItem({ fy, children }) {
   return (
     <InView
       as="li"
-      class={`foryou-item ${inNetwork ? '' : 'discovery'} ${showBar ? 'with-reasons' : ''}`}
+      class={`foryou-item ${inNetwork ? '' : 'discovery'} ${showBar ? 'with-reasons' : ''} ${
+        isOwnItem(fy) ? 'own-post' : ''
+      }`}
       onClickCapture={onClickCapture}
       threshold={0.6}
       triggerOnce

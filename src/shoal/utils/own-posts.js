@@ -1,6 +1,7 @@
 // Shoal: posts you just published show at the top of your feeds for a while, so you can
 // see they went out. For You normally leaves your own posts out; Home reloads.
-import states, { saveStatus } from '../../utils/states';
+import { api } from '../../utils/api';
+import states, { saveStatus, statusKey } from '../../utils/states';
 import store from '../../utils/store';
 import { getCurrentAccount } from '../../utils/store-utils';
 
@@ -25,6 +26,32 @@ export function addOwnPost(status, instance, { onlyIfPinned = false } = {}) {
   const others = list.filter((p) => p !== old);
   store.local.setJSON(key(instance), [post, ...others].slice(0, MAX_PINNED));
   states.ownPostTick++;
+}
+
+/** A post you deleted must not come back on top. */
+export function removeOwnPost(id, instance) {
+  const list = pinned(instance);
+  const rest = list.filter((p) => p.id !== id);
+  if (rest.length < list.length) store.local.setJSON(key(instance), rest);
+}
+
+const checked = new Set();
+/** Posts deleted somewhere else (another app or device): asks your server once per start. */
+export function checkOwnPosts(instance) {
+  const { masto } = api({ instance });
+  for (const { id } of pinned(instance)) {
+    const sKey = statusKey(id, instance);
+    if (checked.has(sKey)) continue;
+    checked.add(sKey);
+    masto.v1.statuses
+      .$select(id)
+      .fetch()
+      .catch((e) => {
+        if (e?.statusCode !== 404) return;
+        removeOwnPost(id, instance);
+        if (states.statuses[sKey]) states.statuses[sKey]._deleted = true;
+      });
+  }
 }
 
 /** Your recent posts, newest first, as plain statuses (deleted ones left out). */

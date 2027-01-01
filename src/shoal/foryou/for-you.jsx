@@ -30,7 +30,7 @@ import { FeedRow, StatusLine, TopicRow } from '../components/view-bar';
 import { reloadJoined } from '../groups/joined-groups';
 import { resetCaches as resetLemmyCaches } from '../groups/lemmy';
 import { isLite } from '../utils/lite-mode';
-import { recentOwnPosts } from '../utils/own-posts';
+import { checkOwnPosts, recentOwnPosts } from '../utils/own-posts';
 import { errorText, timeAgo } from '../utils/utils';
 
 import SettingsSheet from './settings-sheet';
@@ -46,6 +46,7 @@ import {
   loadConfig,
   markTopicsGathered,
   needsGather,
+  ownItemKey,
   rankSettings,
   saveConfig,
   topicGatherSettings,
@@ -412,6 +413,7 @@ function ForYou(props) {
 
   async function fetchItems(firstLoad) {
     await engine._loaded;
+    if (firstLoad && !guest) checkOwnPosts(instance);
     // Coming back: show exactly what you had loaded, and where you were.
     const back = restore.current;
     if (firstLoad && back?.items?.length) {
@@ -533,7 +535,7 @@ function ForYou(props) {
       const own = recentOwnPosts(instance).map((s) => ({
         ...s,
         _fy: {
-          key: `own:${s.id}`,
+          key: ownItemKey(s.id),
           reasons: [{ icon: 'check-circle', text: t`Your new post` }],
           inNetwork: true,
           engineId: engine._id,
