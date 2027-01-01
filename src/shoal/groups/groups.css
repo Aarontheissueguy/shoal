@@ -353,17 +353,29 @@
 :is(.group-thread, .group-post) .inner-content h1 {
   font-size: 1.15em;
 }
-/* Lemmy's votes: a number, not a button. */
-.group-upvotes {
+/* One button more than other posts have: on phones they move closer instead of overlapping. */
+.status .group-actions .action {
+  flex-shrink: 0;
+}
+@media (max-width: 430px) {
+  .status .group-actions {
+    gap: clamp(0px, (100vw - 360px) / 5, 8px);
+  }
+  .status .group-actions .spacer ~ .action > button {
+    min-width: 36px;
+    padding-inline: 6px;
+  }
+}
+/* Lemmy's votes: a number that explains itself when tapped. */
+button.plain.group-upvotes {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 0;
+  font-size: inherit;
   color: var(--text-insignificant-color);
+  backdrop-filter: none;
   white-space: nowrap;
-}
-.status .actions .group-upvotes {
-  padding: 0 8px;
-  font-size: 13px;
 }
 .group-thread .group-comment-score {
   gap: 2px;

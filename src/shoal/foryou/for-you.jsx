@@ -31,7 +31,6 @@ import { FeedRow, StatusLine, TopicRow } from '../components/view-bar';
 import { reloadJoined } from '../groups/joined-groups';
 import { resetCaches as resetLemmyCaches } from '../groups/lemmy';
 import keepSpot from '../utils/keep-spot';
-import { isLite } from '../utils/lite-mode';
 import { checkOwnPosts, recentOwnPosts } from '../utils/own-posts';
 import { errorText, timeAgo } from '../utils/utils';
 
@@ -55,7 +54,7 @@ import {
   topicsIn,
 } from './store';
 
-const pageSize = () => (isLite() ? 10 : 20);
+const PAGE_SIZE = 20;
 /** The pool is topped up in the background when it's older than this. */
 const STALE_MS = 60 * 60_000;
 /**
@@ -452,7 +451,7 @@ function ForYou(props) {
     const list = rankedRef.current;
     const caughtUpAt = getFeed(configRef.current).settings.caughtUpAfter;
     const value = [];
-    const page = pageSize();
+    const page = PAGE_SIZE;
     while (value.length < page && cursor.current < list.length) {
       const batch = list.slice(
         cursor.current,
@@ -681,15 +680,6 @@ function ForYou(props) {
                           ·{' '}
                           <Trans>
                             {engine.candidates.size.toLocaleString()} gathered
-                            so far
-                          </Trans>
-                        </span>
-                      )}
-                      {!!ranked.length && !resetting && (
-                        <span class="insignificant">
-                          {' '}
-                          <Trans>
-                            · new posts will appear below as you scroll
                           </Trans>
                         </span>
                       )}
@@ -707,8 +697,7 @@ function ForYou(props) {
               {topic ? (
                 <>
                   <Trans>
-                    Showing <b>{_(topic.label)}</b>, ranked by{' '}
-                    <b>{_(feed.name)}</b>
+                    <b>{_(topic.label)}</b> · <b>{_(feed.name)}</b>
                   </Trans>
                 </>
               ) : (
@@ -736,7 +725,7 @@ function ForYou(props) {
                     {engine.candidates.size.toLocaleString()} gathered,{' '}
                     {ranked.length.toLocaleString()} ranked
                   </span>{' '}
-                  · updated {timeAgo(engine.lastRefresh)}
+                  · {timeAgo(engine.lastRefresh)}
                 </Trans>
                 {guest && (
                   <>

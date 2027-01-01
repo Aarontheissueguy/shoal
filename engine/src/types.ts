@@ -238,8 +238,6 @@ export interface Settings {
   interests: Interest[];
   servers: ServerPrefs;
   budget: ContentBudget;
-  /** Keep at most this many posts (for slow devices). */
-  poolLimit?: number;
   /** Leave out posts from Lemmy-style communities (and don't fetch them). */
   hideCommunities?: boolean;
   learning: LearningPrefs;

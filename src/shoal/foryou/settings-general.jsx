@@ -32,7 +32,6 @@ import {
 import { useState, useMemo } from 'preact/hooks';
 
 import Icon from '../../components/icon';
-import { isLite } from '../utils/lite-mode';
 import { cleanServer } from '../utils/utils';
 import { loopsLogin } from '../watch/loops-auth';
 import { getWatchPrefs, setWatchPrefs } from '../watch/watch-store';
@@ -102,9 +101,6 @@ export default function GeneralSection({
         <p class="insignificant shoal-note">
           {[
             _(BUDGETS.find((b) => b.value === personal.budget)?.hint || ''),
-            isLite() &&
-              personal.budget !== 'light' &&
-              t`Lite mode is on, so Shoal searches at most like Normal.`,
             !!total && t`Last refresh found ${total} posts.`,
           ]
             .filter(Boolean)

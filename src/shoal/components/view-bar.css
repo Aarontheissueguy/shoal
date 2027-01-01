@@ -97,11 +97,12 @@
   font-size: 12px;
   min-height: 18px;
 }
-.foryou-status > span:first-child {
+.foryou-status > span:not(.foryou-progress) {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   white-space: nowrap;
 }
 .foryou-status.busy {

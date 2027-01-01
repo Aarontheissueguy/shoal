@@ -72,17 +72,26 @@ async function mapWithin(ms, n, items, fn) {
   return [...out];
 }
 
+/** What you looked at last ("tab=popular&sort=New"; '' is your groups, Hot), also after a restart. */
+const VIEW_KEY = 'shoal-groups-view';
+
 export default function GroupsHome() {
   const { t } = useLingui();
   useTitle(t`Groups`, '/groups');
   const [params, setParams] = useSearchParams();
+  const view = params.toString();
+  const lastView = store.local.get(VIEW_KEY);
   const tab = params.get('tab') || 'yours';
   const sort = params.get('sort') || 'Hot';
+  const show = (next) => {
+    store.local.set(VIEW_KEY, next.toString());
+    setParams(next, { replace: true });
+  };
   const setSort = (v) => {
     const next = new URLSearchParams(params);
     if (v === 'Hot') next.delete('sort');
     else next.set('sort', v);
-    setParams(next, { replace: true });
+    show(next);
   };
   const [joined, setJoinedList] = useState(() => {
     const c = joinedCached();
@@ -138,17 +147,24 @@ export default function GroupsHome() {
   useEffect(() => {
     if (tab === 'discover') refreshDiscover();
   }, [tab]);
+  useEffect(() => {
+    if (view) store.local.set(VIEW_KEY, view); // opened by a link
+  }, [view]);
 
   const joinedList = joined || [];
   const setTab = (t) => {
     const next = new URLSearchParams(params);
     if (t === 'yours') next.delete('tab');
     else next.set('tab', t);
-    setParams(next, { replace: true });
+    show(next);
   };
   const recentOnly = recent.filter((c) => !joinedList.includes(c.handle));
   const hasPosts =
     tab === 'popular' || (tab === 'yours' && !!joinedList.length);
+
+  // Only when this is the page itself, not the one under an open post.
+  if (!view && lastView && window.location.hash === '#/groups')
+    return <Navigate to={`/groups?${lastView}`} replace />;
 
   return (
     <Page

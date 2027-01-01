@@ -12,7 +12,6 @@ import {
 } from 'preact/hooks';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
-import { isLite } from '../shoal/utils/lite-mode';
 import formatDuration from '../utils/format-duration';
 import mem from '../utils/mem';
 import states from '../utils/states';
@@ -593,8 +592,7 @@ function Media({
     const loopable = original.duration < 61;
     const formattedDuration = formatDuration(original.duration);
     const hoverAnimate = !showOriginal && !autoAnimate && isGIF;
-    // Shoal: in Lite mode GIFs play when you open them
-    const autoGIFAnimate = !showOriginal && autoAnimate && isGIF && !isLite();
+    const autoGIFAnimate = !showOriginal && autoAnimate && isGIF;
     const showProgress = original.duration > 5;
 
     // This string is only for autoplay + muted to work on Mobile Safari
@@ -611,14 +609,24 @@ function Media({
         muted
         playsinline
         ${loopable ? 'loop' : ''}
-        ondblclick="this.paused ? this.play() : this.pause()"
-        ${
-          showProgress
-            ? "ontimeupdate=\"this.closest('.media-gif') && this.closest('.media-gif').style.setProperty('--progress', `${~~((this.currentTime / this.duration) * 100)}%`)\""
-            : ''
-        }
       ></video>
   `;
+
+    // Shoal: not inside the HTML above, where the Content-Security-Policy blocks them
+    const gifEvents = {
+      onDblClick: ({ target }) => {
+        if (target.tagName !== 'VIDEO') return;
+        if (target.paused) target.play();
+        else target.pause();
+      },
+      onTimeUpdateCapture: ({ target }) => {
+        if (!showProgress) return;
+        const progress = ~~((target.currentTime / target.duration) * 100);
+        target
+          .closest('.media-gif')
+          ?.style.setProperty('--progress', `${progress}%`);
+      },
+    };
 
     const videoURL = isStreamingVideoMaybe ? remoteMediaURL : url;
     const videoHTML = `
@@ -699,6 +707,7 @@ function Media({
               <TransformWrapper {...transformWrapperProps}>
                 <TransformComponent {...transformComponentProps}>
                   <div
+                    {...gifEvents}
                     dangerouslySetInnerHTML={{
                       __html: gifHTML,
                     }}
@@ -708,6 +717,7 @@ function Media({
             ) : isGIF ? (
               <div
                 class="video-container"
+                {...gifEvents}
                 dangerouslySetInnerHTML={{
                   __html: gifHTML,
                 }}

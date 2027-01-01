@@ -603,15 +603,7 @@ export class ForYouEngine {
         started.set(
           job[0],
           run(job).then((r) => {
-            report(
-              'sources',
-              /*i18n*/ {
-                id: 'Gathering posts… ({n} from {source})',
-                values: { n: counts[job[0]] ?? 0, source: job[0] },
-              },
-              ++done,
-              total,
-            );
+            report('sources', /*i18n*/ 'Gathering posts…', ++done, total);
             return r;
           }),
         );
@@ -732,9 +724,7 @@ export class ForYouEngine {
         fresh.set(key, o);
       }
     }
-    return new Map(
-      capPool([...fresh.values()], settings.poolLimit).map((c) => [c.key, c]),
-    );
+    return new Map(capPool([...fresh.values()]).map((c) => [c.key, c]));
   }
 
   /** Home-timeline posts already in the pool, as raw items (for friends-of-friends). */

@@ -23,7 +23,6 @@ import { getCurrentAccount } from '../../utils/store-utils';
 import { groupsListId } from '../groups/groups-list';
 import { joinedCached } from '../groups/joined-groups';
 import { getHub } from '../groups/lemmy';
-import { isLite } from '../utils/lite-mode';
 
 const idb = createStore('shoal-foryou', 'kv');
 const kv = {
@@ -267,8 +266,6 @@ export function rankSettings(c) {
  * topic library (so browsing a topic is instant). Topic posts are tagged with their
  * topic and stay out of feeds that don't include it.
  */
-const LITE_POOL = 1000;
-
 function fetchSettings(c, { withView = true } = {}) {
   const ranked = rankSettings(c);
   // Keep the pool as long as the longest-reaching feed needs, so switching feeds doesn't re-gather.
@@ -277,11 +274,6 @@ function fetchSettings(c, { withView = true } = {}) {
     ranked.filters.maxAgeHours,
   );
   const base = { ...ranked, filters: { ...ranked.filters, maxAgeHours } };
-  if (isLite()) {
-    // Fewer posts to load, keep and rank.
-    base.poolLimit = LITE_POOL;
-    if (base.budget !== 'light') base.budget = 'normal';
-  }
   const feed = getFeed(c);
   const attachedIds = new Set(
     (feed.settings.topics || []).filter((t) => t.weight > 0).map((t) => t.id),

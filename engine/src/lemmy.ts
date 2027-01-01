@@ -262,6 +262,8 @@ export class LemmyReader {
   private client: MastoClient;
   /** Per host: true = speaks the Lemmy API directly, false = read it through the hub. */
   private direct: Map<string, boolean>;
+  /** "server/id" -> the post's address, by which the hub finds its own copy. */
+  private apIds = new Map<string, string>();
   /** Called when `direct` learns something (so the app can remember it between visits). */
   onLearn?: (known: Record<string, boolean>) => void;
   constructor(
@@ -376,13 +378,48 @@ export class LemmyReader {
       .filter((c: LCommunity) => !c.nsfw);
   }
 
+  /** Remember a post's address, in case its server stops answering. */
+  know({ server, id, apId }: Pick<LPost, 'server' | 'id' | 'apId'>) {
+    this.apIds.set(`${server}/${id}`, apId);
+  }
+
+  /** The hub's copy of a post, for when its server is down or refuses us. */
+  private async copyOnHub(server: string, id: number, error: unknown) {
+    const status = (error as { status?: number })?.status;
+    const gone = status && status < 500 && ![403, 429].includes(status);
+    if (server === this.hub || gone) throw error;
+    const q =
+      this.apIds.get(`${server}/${id}`) || `https://${server}/post/${id}`;
+    const res = await this.on(this.hub)
+      .get<any>('/api/v3/resolve_object', { q })
+      .catch(() => null);
+    if (!res?.post?.post) throw error;
+    return res.post;
+  }
+
   async post(server: string, id: number): Promise<LPost | null> {
-    const res = await this.on(server).get<any>('/api/v3/post', { id });
-    return res?.postView ? toPost(res.postView, server) : null;
+    try {
+      const res = await this.on(server).get<any>('/api/v3/post', { id });
+      return res?.postView ? toPost(res.postView, server) : null;
+    } catch (e) {
+      return toPost(await this.copyOnHub(server, id, e), this.hub);
+    }
   }
 
   /** Every comment of a post, as a tree. They're sorted on the device (sortComments). */
   async comments(server: string, postId: number): Promise<LComment[]> {
+    try {
+      return await this.readComments(server, postId);
+    } catch (e) {
+      const copy = await this.copyOnHub(server, postId, e);
+      return this.readComments(this.hub, copy.post.id);
+    }
+  }
+
+  private async readComments(
+    server: string,
+    postId: number,
+  ): Promise<LComment[]> {
     const api = this.on(server);
     const res = await api.get<any>('/api/v3/comment/list', {
       post_id: postId,

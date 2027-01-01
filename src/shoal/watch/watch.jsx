@@ -40,7 +40,6 @@ import {
   rankSettings,
   saveConfig,
 } from '../foryou/store';
-import { isLite } from '../utils/lite-mode';
 import { errorText, timeAgo } from '../utils/utils';
 
 import CommentsPanel from './comments';
@@ -156,7 +155,7 @@ export default function Watch() {
     v.muted = true;
     v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
-    v.preload = isLite() ? 'metadata' : 'auto';
+    v.preload = 'auto';
     return v;
   }, []);
 
@@ -683,7 +682,7 @@ export default function Watch() {
                       {list.length.toLocaleString()} ranked
                     </span>{' '}
                     · {(list.length - fromLoops).toLocaleString()} Mastodon,{' '}
-                    {fromLoops.toLocaleString()} Loops · updated{' '}
+                    {fromLoops.toLocaleString()} Loops ·{' '}
                     {timeAgo(engine.videoState.lastGather)}
                   </Trans>
                 </span>

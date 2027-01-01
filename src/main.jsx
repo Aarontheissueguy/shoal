@@ -1,8 +1,6 @@
 import './index.css';
 import './cloak-mode.css';
 
-import './shoal/utils/lite-mode'; // Shoal
-
 import './polyfills';
 
 import { i18n } from '@lingui/core';

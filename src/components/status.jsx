@@ -2079,6 +2079,7 @@ function Status({
   const showCommentHint = useMemo(() => {
     return (
       enableCommentHint &&
+      !showInlineActions && // Shoal: the action row has the count
       !isThread &&
       !withinContext &&
       !inReplyToId &&
@@ -2087,6 +2088,7 @@ function Status({
     );
   }, [
     enableCommentHint,
+    showInlineActions,
     isThread,
     withinContext,
     inReplyToId,
@@ -2094,6 +2096,7 @@ function Status({
     visibility,
   ]);
   const showCommentCount = useMemo(() => {
+    if (showInlineActions) return false; // Shoal
     if (forceShowCommentCount && repliesCount > 0) return true;
     if (
       card ||
@@ -2114,6 +2117,7 @@ function Status({
       return true;
     }
   }, [
+    showInlineActions,
     forceShowCommentCount,
     card,
     poll,

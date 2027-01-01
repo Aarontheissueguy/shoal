@@ -91,16 +91,28 @@ const votesText = ({ upvotes, downvotes }) =>
     .filter(Boolean)
     .join(', ');
 
-/** Lemmy's votes. Not a button: your like is what counts as an upvote there. */
+const explainVotes = () =>
+  showToast(t`Upvotes come from Lemmy. With Mastodon you can only like (♥).`);
+
+/** Lemmy's votes. Tapping them says why you can't: your like counts as an upvote there. */
 export function Upvotes({ item, size = 'l', class: className = '' }) {
   const { t } = useLingui();
   const { hidePostMetrics } = useSnapshot(states).settings;
   if (hidePostMetrics || !item.upvotes) return null;
   return (
-    <span class={`group-upvotes ${className}`} title={votesText(item)}>
+    <button
+      type="button"
+      class={`plain group-upvotes ${className}`}
+      title={votesText(item)}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        explainVotes();
+      }}
+    >
       <Icon icon="arrow-up" size={size} alt={t`Upvotes`} />{' '}
       {shortenNumber(item.upvotes)}
-    </span>
+    </button>
   );
 }
 
@@ -235,9 +247,10 @@ export function ItemMenu({ item, a, controls, onTranslate }) {
  */
 export function PostActions({ post, a, large, onTranslate }) {
   const { t } = useLingui();
+  const { hidePostMetrics } = useSnapshot(states).settings;
   return (
     <div
-      class={`actions ${large ? '' : 'inline-actions'}`}
+      class={`actions group-actions ${large ? '' : 'inline-actions'}`}
       onClick={
         large
           ? undefined
@@ -296,7 +309,18 @@ export function PostActions({ post, a, large, onTranslate }) {
           onClick={a.like}
         />
       </div>
-      <Upvotes item={post} class="action" />
+      {!!post.upvotes && !hidePostMetrics && (
+        <div class="action has-count">
+          <StatusButton
+            title={votesText(post)}
+            alt={t`Upvotes`}
+            class="upvotes-button"
+            icon="arrow-up"
+            count={post.upvotes}
+            onClick={explainVotes}
+          />
+        </div>
+      )}
       <div class="spacer" />
       {a.authenticated && (
         <div class="action">

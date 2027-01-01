@@ -7,14 +7,12 @@ import Icon from '../../components/icon';
 import Media from '../../components/media';
 import getDomain from '../../utils/get-domain';
 import states from '../../utils/states';
-import { isLite } from '../utils/lite-mode';
 
 // Shoal: a link that is really a picture or video, shown in the post like on Reddit. Which
 // links, and where their files are: engine/src/link-media.ts.
 
 /** Nothing plays by itself for people who asked for less. */
 const quiet = () =>
-  isLite() ||
   !!navigator.connection?.saveData ||
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

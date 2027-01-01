@@ -3,8 +3,6 @@ import './avatar.css';
 import { memo } from 'preact/compat';
 import { useRef } from 'preact/hooks';
 
-import { isLite } from '../shoal/utils/lite-mode';
-
 const SIZES = {
   s: 16,
   m: 20,
@@ -44,8 +42,7 @@ function drawAndCountAlpha(img, sampleW, sampleH) {
 const MISSING_IMAGE_PATH_REGEX = /missing\.png$/;
 
 function Avatar({ url, staticUrl, size, alt = '', squircle, ...props }) {
-  // Shoal: Lite mode shows the still picture
-  if (!url || (staticUrl && isLite())) {
+  if (!url) {
     url = staticUrl;
     staticUrl = undefined;
   }
@@ -89,7 +86,7 @@ function Avatar({ url, staticUrl, size, alt = '', squircle, ...props }) {
           onLoad={(e) => {
             if (avatarRef.current) avatarRef.current.dataset.loaded = true;
             if (alphaCache.has(url)) return;
-            if (isMissing || isLite()) return; // Shoal: Lite mode skips the check
+            if (isMissing) return;
             const img = e.target;
             const loadedSrc = img.currentSrc || img.src;
             scheduleTask(async () => {

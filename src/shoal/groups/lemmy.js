@@ -88,6 +88,7 @@ export function prefetchPost(post) {
   const key = `${post.server}/${post.id}`;
   if (prefetched.has(key)) return;
   prefetched.add(key);
+  reader.know(post);
   reader.post(post.server, post.id).catch(() => {});
   reader.comments(post.server, post.id).catch(() => {});
 }

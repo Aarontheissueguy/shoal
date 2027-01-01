@@ -120,6 +120,7 @@ export function StatusLine({
   const busy = !!progress || reloading;
   return (
     <div class={`foryou-status ${progress ? 'busy' : ''}`}>
+      {/* Too long for a phone: it scrolls sideways */}
       {progress ||
         (error ? (
           <span class="foryou-error">
@@ -131,7 +132,9 @@ export function StatusLine({
         ) : (
           <span class="foryou-summary">{children}</span>
         ))}
-      {!!ranked.length && <MixBar ranked={ranked} size={MIX_SIZE} compact />}
+      {!!ranked.length && !progress && (
+        <MixBar ranked={ranked} size={MIX_SIZE} compact />
+      )}
       <button
         type="button"
         class={`plain4 small foryou-refresh ${busy ? 'spinning' : ''}`}
