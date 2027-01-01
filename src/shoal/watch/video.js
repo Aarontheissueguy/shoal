@@ -1,7 +1,7 @@
 // Shoal Watch: what's in a video's post, and finding that post on your own server.
 import { LoopsReader, normAcct } from '@shoal/engine';
 
-import { api } from '../../utils/api';
+import { api, getPreferences } from '../../utils/api';
 import { resolveAccountOnHome, resolveOnHome } from '../utils/home-server';
 
 export const videoOf = (s) =>
@@ -13,7 +13,14 @@ export const sourceLabel = (c) =>
   isLoops(c)
     ? `Loops · ${c.status._loops?.host || c.instance}`
     : `Mastodon · ${c.instance}`;
-export const needsReveal = (s) => !!(s.sensitive || s.spoilerText);
+/** Waits for a tap, unless your server's preferences say to show such posts right away. */
+export function needsReveal(s) {
+  const prefs = getPreferences();
+  if (s.spoilerText) return !prefs['reading:expand:spoilers'];
+  return (
+    !!s.sensitive && prefs['reading:expand:media']?.toLowerCase() !== 'show_all'
+  );
+}
 /** user@server for the video's author (local accounts come without the server). */
 export const authorOf = (c) => normAcct(c.status.account.acct, c.instance);
 

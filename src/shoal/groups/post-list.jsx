@@ -16,6 +16,7 @@ import NameText from '../../components/name-text';
 import RelativeTime from '../../components/relative-time';
 import Status from '../../components/status';
 import StatusCard from '../../components/status-card';
+import { getPreferences } from '../../utils/api';
 import getHTMLText from '../../utils/getHTMLText';
 import shortenNumber from '../../utils/shorten-number';
 import states from '../../utils/states';
@@ -51,6 +52,12 @@ const HiddenMedia = ({ shown, onToggle }) => {
   );
 };
 
+/** Whether a post's picture waits for that button: your server's media preference decides. */
+function concealsMedia(post) {
+  const pref = getPreferences()['reading:expand:media']?.toLowerCase();
+  return pref === 'hide_all' || (post.nsfw && pref !== 'show_all');
+}
+
 /** A link that shows as a picture or video in the post. */
 const playable = (post) => linkMedia(post.url, post.embed);
 
@@ -62,7 +69,8 @@ export function PostBody({ post, large, children }) {
   const { t } = useLingui();
   const [showMedia, setShowMedia] = useState(false);
   const textRef = useTruncated();
-  const hidden = post.nsfw && !showMedia;
+  const conceals = concealsMedia(post);
+  const hidden = conceals && !showMedia;
   const image = post.image && {
     id: post.apId,
     type: 'image',
@@ -71,7 +79,7 @@ export function PostBody({ post, large, children }) {
   };
   return (
     <div
-      class={`content-container ${post.nsfw ? 'has-spoiler' : ''} ${showMedia ? 'show-media' : ''}`}
+      class={`content-container ${conceals ? 'has-spoiler' : ''} ${showMedia ? 'show-media' : ''}`}
     >
       <div
         class="content"
@@ -87,7 +95,7 @@ export function PostBody({ post, large, children }) {
       </div>
       <AutoTranslation post={post} large={large} />
       {children}
-      {post.nsfw && !!(image || post.thumbnail || playable(post)) && (
+      {conceals && !!(image || post.thumbnail || playable(post)) && (
         <HiddenMedia
           shown={showMedia}
           onToggle={() => setShowMedia(!showMedia)}
@@ -206,7 +214,7 @@ export const PostItem = memo(function PostItem({
             {layout === 'compact' ? (
               <div class="content-container group-compact">
                 <PostTitle post={post} />
-                {!!post.thumbnail && !post.nsfw && (
+                {!!post.thumbnail && !concealsMedia(post) && (
                   <img
                     class="group-thumb"
                     src={post.thumbnail}
