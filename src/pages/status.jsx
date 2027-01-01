@@ -167,8 +167,12 @@ function StatusPage(params) {
     }
   }, [showMedia]);
 
+  // Shoal: read a post from the state on every render. A component that reads nothing from it
+  // re-renders on every change, like each letter typed in a reply.
+  const watchedStatus =
+    snapStates.statuses[statusKey(mediaStatusID || id, instance)];
   const mediaAttachments = mediaStatusID
-    ? snapStates.statuses[statusKey(mediaStatusID, instance)]?.mediaAttachments
+    ? watchedStatus?.mediaAttachments
     : heroStatus?.mediaAttachments;
 
   const postViewState = () =>
