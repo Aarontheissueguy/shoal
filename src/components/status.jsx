@@ -220,7 +220,7 @@ const SIZE_CLASS = {
   l: 'large',
 };
 
-const detectLang = pmem(async (text) => {
+export const detectLang = pmem(async (text) => {
   text = text?.trim();
 
   // Ref: https://github.com/komodojp/tinyld/blob/develop/docs/benchmark.md
@@ -268,7 +268,7 @@ const readMoreText = msg`Read more →`;
 // Because first run is slow due to intl-localematcher
 const DIFFERENT_LANG_CHECK = {};
 const diffLangCheckCacheKey = (l, hls) => `${l}:${hls.join('|')}`;
-const checkDifferentLanguage = (
+export const checkDifferentLanguage = (
   language,
   contentTranslationHideLanguages = [],
 ) => {

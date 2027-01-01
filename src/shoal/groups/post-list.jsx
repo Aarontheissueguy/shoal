@@ -23,6 +23,7 @@ import useTruncated from '../../utils/useTruncated';
 import { isRevisiting } from '../utils/nav-trail';
 
 import { PostActions, Upvotes, useActions } from './actions';
+import AutoTranslation from './auto-translation';
 import { GroupIcon } from './group-rows';
 import { cached, groupPath, postPath, prefetchPost, remember } from './lemmy';
 import { lastSeenPost, useLayout } from './page';
@@ -84,6 +85,7 @@ export function PostBody({ post, large, children }) {
           )}
         </div>
       </div>
+      <AutoTranslation post={post} large={large} />
       {children}
       {post.nsfw && !!(image || post.thumbnail || playable(post)) && (
         <HiddenMedia

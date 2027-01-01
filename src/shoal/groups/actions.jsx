@@ -139,6 +139,7 @@ export const menuOverPost = { style: { zIndex: 1001 } };
  */
 export function ItemMenu({ item, a, controls, onTranslate }) {
   const { t } = useLingui();
+  const { contentTranslation } = useSnapshot(states).settings;
   const url = item.apId;
   const text = getHTMLText(
     `${item.title ? `<p>${escapeHTML(item.title)}</p>` : ''}${item.body || ''}`,
@@ -187,7 +188,7 @@ export function ItemMenu({ item, a, controls, onTranslate }) {
           <MenuDivider />
         </>
       )}
-      {onTranslate && !!text && (
+      {onTranslate && contentTranslation && !!text && (
         <MenuItem onClick={onTranslate}>
           <Icon icon="translate" />{' '}
           <span>
