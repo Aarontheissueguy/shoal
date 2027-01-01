@@ -104,8 +104,10 @@ export function WatchItem({
                 {s.account.avatar && (
                   <img src={s.account.avatar} alt="" width="32" height="32" />
                 )}
-                <b>{name}</b>
-                {expanded && <span class="watch-acct">@{s.account.acct}</span>}
+                <b class="should-cloak">{name}</b>
+                {expanded && (
+                  <span class="watch-acct should-cloak">@{s.account.acct}</span>
+                )}
               </a>
               {authenticated && !r.inNetwork && (
                 <WatchFollow acct={authorOf(c)} engine={engine} />
@@ -125,7 +127,9 @@ export function WatchItem({
             </div>
             {expanded && (
               <>
-                {!!caption && <p class="watch-caption">{caption}</p>}
+                {!!caption && (
+                  <p class="watch-caption should-cloak">{caption}</p>
+                )}
                 <div class="watch-meta">
                   <a
                     class="watch-pill strong"

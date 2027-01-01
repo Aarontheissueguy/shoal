@@ -230,7 +230,7 @@
 .watch-info {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: calc(var(--text-size) * 0.875);
 }
 .watch-author {
   display: flex;
@@ -449,7 +449,7 @@ a.watch-pill:is(:hover, :focus-visible) {
   overflow-y: auto;
   border-inline-start: 1px solid var(--outline-color);
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: calc(var(--text-size) * 0.875);
   box-sizing: border-box;
 }
 .watch-comments-sheet .watch-comments {
@@ -530,4 +530,13 @@ body:has(#watch-page) :is(#compose-button, #shortcuts-button) {
   transform: scale(0.5);
   vertical-align: middle;
   margin: -8px -6px;
+}
+
+/* Phanpy's settings, where its own styles don't reach. */
+body.lowercase-post-text .watch-info {
+  text-transform: lowercase;
+}
+body.cloak :is(.watch-item, .watch-comments) :is(img, video) {
+  filter: contrast(0) !important;
+  background-color: #000 !important;
 }

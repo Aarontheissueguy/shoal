@@ -197,7 +197,7 @@
 .group-about {
   position: relative;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: calc(var(--text-size) * 0.875);
 }
 .group-about > div {
   max-height: 3.2em;
@@ -386,4 +386,13 @@ button.plain.group-upvotes {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Phanpy's settings, where its own styles don't reach. */
+body.lowercase-post-text .group-comment-body {
+  text-transform: lowercase;
+}
+body.cloak #person-page .group-hero img {
+  filter: contrast(0) !important;
+  background-color: #000 !important;
 }

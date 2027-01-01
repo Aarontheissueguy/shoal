@@ -73,8 +73,8 @@ export default function PersonPage() {
                 <GroupIcon size={56} />
               )}
               <div class="group-hero-text">
-                <h2>{p.displayName}</h2>
-                <small class="insignificant">@{p.handle}</small>
+                <h2 class="should-cloak">{p.displayName}</h2>
+                <small class="insignificant should-cloak">@{p.handle}</small>
                 {!hideProfileMetrics && (
                   <small class="insignificant">
                     <Trans>
@@ -87,7 +87,7 @@ export default function PersonPage() {
             </div>
             {p.bio && (
               <div
-                class="group-about open"
+                class="group-about open should-cloak"
                 dangerouslySetInnerHTML={{ __html: p.bio }}
               />
             )}
@@ -133,7 +133,7 @@ export default function PersonPage() {
                       </div>
                     )}
                     <div
-                      class="group-comment-body"
+                      class="group-comment-body should-cloak"
                       dangerouslySetInnerHTML={{ __html: c.body }}
                     />
                   </div>

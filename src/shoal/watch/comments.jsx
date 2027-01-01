@@ -151,12 +151,14 @@ export default function CommentsPanel({ r, authenticated }) {
                 <span class="watch-avatar-blank" />
               )}
               <div>
-                <b>{(postUsernameOnly && x.username) || x.name}</b>{' '}
+                <b class="should-cloak">
+                  {(postUsernameOnly && x.username) || x.name}
+                </b>{' '}
                 <span class="insignificant">
                   {x.at && <RelativeTime datetime={x.at} format="micro" />}
                   {x.own && ' · you'}
                 </span>
-                <p>{x.text}</p>
+                <p class="should-cloak">{x.text}</p>
               </div>
             </li>
           ))}
