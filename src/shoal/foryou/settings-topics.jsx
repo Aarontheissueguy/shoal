@@ -22,8 +22,10 @@ import {
   topicToInterest,
 } from '@shoal/engine';
 import { useState, useEffect } from 'preact/hooks';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
+import states from '../../utils/states';
 import { cleanServer } from '../utils/utils';
 
 import { ChipEditor, Segmented, Toggle } from './controls';
@@ -31,6 +33,7 @@ import { feedsUsingTopic, listFeeds, setFeedSettings } from './store';
 
 export default function TopicsSection({ config, onChange, engine, onClose }) {
   const { _, t } = useLingui();
+  const { hideProfileMetrics } = useSnapshot(states).settings;
   const topics = config.topics;
   const [open, setOpen] = useState(null);
   const has = (id) => topics.some((t) => t.id === id);
@@ -197,7 +200,9 @@ export default function TopicsSection({ config, onChange, engine, onClose }) {
                       suggest={async (q) =>
                         (await engine.findGroups(q)).map((r) => ({
                           name: r.handle,
-                          meta: t`${r.activeWeek.toLocaleString()} active/wk`,
+                          meta: hideProfileMetrics
+                            ? ''
+                            : t`${r.activeWeek.toLocaleString()} active/wk`,
                         }))
                       }
                       suggestions={suggested[topic.id] || []}

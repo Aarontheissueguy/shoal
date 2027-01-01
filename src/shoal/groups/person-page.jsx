@@ -2,12 +2,14 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'preact/hooks';
 import { useParams } from 'react-router-dom';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import Link from '../../components/link';
 import Loader from '../../components/loader';
 import RelativeTime from '../../components/relative-time';
 import shortenNumber from '../../utils/shorten-number';
+import states from '../../utils/states';
 import useTitle from '../../utils/useTitle';
 import { errorText } from '../utils/utils';
 
@@ -18,6 +20,7 @@ import { PostItem } from './post-list';
 
 export default function PersonPage() {
   const { t } = useLingui();
+  const { hideProfileMetrics } = useSnapshot(states).settings;
   const { handle: raw } = useParams();
   const handle = decodeURIComponent(raw || '');
   const [data, setData] = useState(null);
@@ -72,12 +75,14 @@ export default function PersonPage() {
               <div class="group-hero-text">
                 <h2>{p.displayName}</h2>
                 <small class="insignificant">@{p.handle}</small>
-                <small class="insignificant">
-                  <Trans>
-                    {shortenNumber(p.posts)} posts · {shortenNumber(p.comments)}{' '}
-                    comments
-                  </Trans>
-                </small>
+                {!hideProfileMetrics && (
+                  <small class="insignificant">
+                    <Trans>
+                      {shortenNumber(p.posts)} posts ·{' '}
+                      {shortenNumber(p.comments)} comments
+                    </Trans>
+                  </small>
+                )}
               </div>
             </div>
             {p.bio && (

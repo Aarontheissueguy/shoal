@@ -175,6 +175,7 @@ export function Rail({
   onPanel,
 }) {
   const { t } = useLingui();
+  const { hidePostMetrics } = useSnapshot(states).settings;
   const s = r.candidate.status;
   return (
     <div class="watch-rail">
@@ -190,7 +191,7 @@ export function Rail({
         title={t`Comments`}
       >
         <Icon icon="comment" size="xl" alt={t`Comments`} />
-        <span>{shortenNumber(s.repliesCount || 0)}</span>
+        {!hidePostMetrics && <span>{shortenNumber(s.repliesCount || 0)}</span>}
       </button>
       {authenticated && (
         <ReactionButton
@@ -242,6 +243,7 @@ function ReactionButton({
 }) {
   const { _, t } = useLingui();
   const [busy, setBusy] = useState(false);
+  const { hidePostMetrics } = useSnapshot(states).settings;
   const { status } = c;
   const on = !!status[flag];
   return (
@@ -268,7 +270,7 @@ function ReactionButton({
       }}
     >
       <Icon icon={icon} size="xl" alt={_(label)} />
-      <span>{shortenNumber(status[count] || 0)}</span>
+      {!hidePostMetrics && <span>{shortenNumber(status[count] || 0)}</span>}
     </button>
   );
 }

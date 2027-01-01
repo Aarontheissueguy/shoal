@@ -2,12 +2,14 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'preact/hooks';
 import { useInView } from 'react-intersection-observer';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import Link from '../../components/link';
 import { api } from '../../utils/api';
 import shortenNumber from '../../utils/shorten-number';
 import showToast from '../../utils/show-toast';
+import states from '../../utils/states';
 import { errorText } from '../utils/utils';
 
 import {
@@ -126,6 +128,7 @@ export const RowSkeletons = () => (
 
 export function GroupRow({ c, right, rowRef }) {
   const { t } = useLingui();
+  const { hideProfileMetrics } = useSnapshot(states).settings;
   return (
     <Link to={groupPath(c.handle)} class="group-row" ref={rowRef}>
       <GroupIcon src={c.icon} size={36} />
@@ -133,8 +136,11 @@ export function GroupRow({ c, right, rowRef }) {
         <b>{c.title || c.handle}</b>
         <small class="insignificant">
           !{c.handle}
-          {!!c.subscribers && ` · ${shortenNumber(c.subscribers)} members`}
-          {!!c.activeWeek &&
+          {!hideProfileMetrics &&
+            !!c.subscribers &&
+            ` · ${shortenNumber(c.subscribers)} members`}
+          {!hideProfileMetrics &&
+            !!c.activeWeek &&
             t` · ${shortenNumber(c.activeWeek)} active this week`}
         </small>
         {(c.summary ||

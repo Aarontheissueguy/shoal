@@ -26,7 +26,7 @@ import { homeIdOf, uriOf } from './video';
 export default function CommentsPanel({ r, authenticated }) {
   const c = r.candidate;
   const s = c.status;
-  const { postUsernameOnly } = useSnapshot(states).settings;
+  const { hidePostMetrics, postUsernameOnly } = useSnapshot(states).settings;
   const [origin, setOrigin] = useState(null);
   const [mine, setMine] = useState([]); // from your server: { id, uri, name, avatar, text, at, own }
   const homeId = useRef(null);
@@ -109,11 +109,15 @@ export default function CommentsPanel({ r, authenticated }) {
     <aside class="watch-comments">
       <div class="watch-comments-head">
         <h3>
-          <Plural
-            value={n}
-            one="# comment"
-            other={`${shortenNumber(n)} comments`}
-          />
+          {hidePostMetrics ? (
+            <Trans>Comments</Trans>
+          ) : (
+            <Plural
+              value={n}
+              one="# comment"
+              other={`${shortenNumber(n)} comments`}
+            />
+          )}
         </h3>
         {authenticated && (
           <button

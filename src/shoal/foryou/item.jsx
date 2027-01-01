@@ -6,10 +6,12 @@ import './item.css';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { InView } from 'react-intersection-observer';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import Link from '../../components/link';
 import shortenNumber from '../../utils/shorten-number';
+import states from '../../utils/states';
 import { groupPath } from '../groups/lemmy';
 
 import { foryouState, getEngineById, isOwnItem } from './store';
@@ -23,6 +25,7 @@ const ENGAGEMENTS = {
 
 export function ForYouItem({ fy, children }) {
   const { _, t } = useLingui();
+  const { hidePostMetrics } = useSnapshot(states).settings;
   const { key, engineId, group, upvotes, inNetwork, reasons } = fy;
   const engine = getEngineById(engineId);
   const [groupName, groupHost] = group?.split('@') || [];
@@ -74,7 +77,7 @@ export function ForYouItem({ fy, children }) {
               <span class="group-link-host">@{groupHost}</span>
             </Link>
           )}
-          {upvotes > 0 && (
+          {upvotes > 0 && !hidePostMetrics && (
             <span
               class="foryou-upvotes"
               title={plural(upvotes, {

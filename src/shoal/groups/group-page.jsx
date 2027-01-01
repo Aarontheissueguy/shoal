@@ -3,10 +3,12 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
 import { useEffect, useState } from 'preact/hooks';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useSnapshot } from 'valtio';
 
 import Icon from '../../components/icon';
 import getDomain from '../../utils/get-domain';
 import shortenNumber from '../../utils/shorten-number';
+import states from '../../utils/states';
 import useTitle from '../../utils/useTitle';
 import { errorText } from '../utils/utils';
 
@@ -17,6 +19,7 @@ import { PostList } from './post-list';
 
 export default function GroupPage() {
   const { t } = useLingui();
+  const { hideProfileMetrics } = useSnapshot(states).settings;
   const { handle: raw } = useParams();
   const handle = decodeURIComponent(raw || '')
     .replace(/^!/, '')
@@ -73,7 +76,7 @@ export default function GroupPage() {
           <div class="group-hero-text">
             <h2>{community?.title || handle.split('@')[0]}</h2>
             <small class="insignificant">!{handle}</small>
-            {community && (
+            {community && !hideProfileMetrics && (
               <small class="insignificant">
                 <Trans>
                   {shortenNumber(community.subscribers)} members ·{' '}
